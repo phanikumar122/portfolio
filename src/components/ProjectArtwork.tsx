@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import type { ProjectVisual } from '../data/portfolio'
 
-const INK = '#050505'
-const PAPER = '#FFFCF9'
+const INK = 'var(--charcoal)'
+const PAPER = 'var(--ivory)'
 const DISPLAY = "var(--display, 'Space Grotesk', sans-serif)"
 const MONO = "var(--mono, 'IBM Plex Mono', monospace)"
 
@@ -93,27 +93,21 @@ function SideNav({ items, active = 0, dark = false }: { items: string[]; active?
 
 function MentoraArtwork() {
   return <WindowFrame title="Mentora">
-    <SideNav items={['Overview', 'Courses', 'Assignments', 'Messages']} dark />
-    <Text x={252} y={143} size={32} weight={500}>Academic workspace</Text>
-    <Text x={252} y={177} size={18} tone="muted">Courses and assignments, in one place.</Text>
-    <Action x={748} y={112} width={190} label="Open calendar" dark={false} />
+    <Text x={66} y={164} size={37} weight={500}>One academic workspace.</Text>
+    <Text x={66} y={207} size={24} tone="muted">A clear path from course to conversation.</Text>
     {[
-      { x: 252, title: 'Software design', detail: 'Course workspace' },
-      { x: 606, title: 'Data structures', detail: 'Course workspace' },
-    ].map(course => <g key={course.title}>
-      <Panel x={course.x} y={210} width={332} height={154} />
-      <FileMark x={course.x + 22} y={233} />
-      <Text x={course.x + 22} y={293} size={25} weight={500}>{course.title}</Text>
-      <Text x={course.x + 22} y={329} size={17} tone="muted">{course.detail}</Text>
-      <Arrow x={course.x + 276} y={319} />
+      { x: 66, label: 'Course', detail: 'Shared material' },
+      { x: 368, label: 'Assignment', detail: 'Work & feedback' },
+      { x: 670, label: 'Conversation', detail: 'Live discussion' },
+    ].map(step => <g key={step.label}>
+      <Panel x={step.x} y={274} width={264} height={225} dark={step.x === 66} radius={0} />
+      <FileMark x={step.x + 28} y={305} size={36} dark={step.x === 66} />
+      <Text x={step.x + 28} y={414} size={29} weight={500} tone={step.x === 66 ? 'paper' : 'ink'}>{step.label}</Text>
+      <Text x={step.x + 28} y={458} size={23} tone={step.x === 66 ? 'paper' : 'muted'}>{step.detail}</Text>
     </g>)}
-    <Text x={252} y={411} size={25} weight={500}>Assignments</Text>
-    {['Design review', 'Practice set', 'Topic notes'].map((label, index) => <g key={label}>
-      <Rule x1={252} x2={938} y={431 + index * 44} />
-      <Text x={270} y={461 + index * 44} size={19}>{label}</Text>
-      <Text x={725} y={461 + index * 44} size={16} tone="muted">Open assignment</Text>
-      <Arrow x={907} y={447 + index * 44} />
-    </g>)}
+    <Arrow x={340} y={370} />
+    <Arrow x={642} y={370} />
+    <Text x={66} y={551} size={23} tone="muted" mono>Students / Teachers / Administrators</Text>
   </WindowFrame>
 }
 
@@ -243,34 +237,19 @@ function RehabilitationArtwork() {
 
 function SyllabusArtwork() {
   return <WindowFrame title="Syllabus AI">
-    <Text x={60} y={146} size={34} weight={500}>Learning path</Text>
-    <Action x={745} y={114} width={190} label="Add syllabus" />
-    <g>
-      <Panel x={60} y={184} width={872} height={94} soft />
-      <FileMark x={87} y={211} size={32} />
-      <Text x={135} y={221} size={23} weight={500}>Syllabus</Text>
-      <Text x={135} y={250} size={17} tone="muted">Topics and learning goals</Text>
-      <Arrow x={381} y={220} />
-      <Text x={435} y={237} size={23}>Plan</Text>
-      <Arrow x={558} y={220} />
-      <Text x={612} y={237} size={23}>Practice</Text>
-      <Arrow x={756} y={220} />
-      <Text x={809} y={237} size={23}>Review</Text>
-    </g>
-    {[
-      { x: 60, heading: 'Topics', cards: ['Core concepts', 'Key readings'] },
-      { x: 360, heading: 'Practice', cards: ['Exercises', 'Project work'] },
-      { x: 660, heading: 'Review', cards: ['Topic notes', 'Revision plan'] },
-    ].map(column => <g key={column.heading}>
-      <Text x={column.x + 4} y={325} size={22} weight={500}>{column.heading}</Text>
-      <Rule x1={column.x} x2={column.x + 272} y={342} />
-      {column.cards.map((card, index) => <g key={card}>
-        <Panel x={column.x} y={362 + index * 105} width={272} height={88} />
-        <Text x={column.x + 20} y={397 + index * 105} size={21}>{card}</Text>
-        <path d={`M${column.x + 20} ${421 + index * 105}h92`} stroke={INK} strokeOpacity={0.2} strokeWidth={2} />
-        <Arrow x={column.x + 231} y={407 + index * 105} />
-      </g>)}
+    <Text x={66} y={164} size={37} weight={500}>A syllabus, made actionable.</Text>
+    <Text x={66} y={207} size={24} tone="muted">Plan manually. Add AI when configured.</Text>
+    <Panel x={66} y={270} width={268} height={234} dark radius={0} />
+    <FileMark x={94} y={302} size={38} dark />
+    <Text x={94} y={420} size={30} weight={500} tone="paper">Syllabus</Text>
+    <Text x={94} y={463} size={23} tone="paper">Topics & goals</Text>
+    <Arrow x={358} y={365} />
+    {['Plan', 'Practice', 'Review'].map((label, index) => <g key={label}>
+      <Panel x={422} y={270 + index * 84} width={512} height={66} radius={0} />
+      <Text x={447} y={312 + index * 84} size={27} weight={500}>{label}</Text>
+      <Arrow x={882} y={286 + index * 84} />
     </g>)}
+    <Text x={66} y={551} size={23} tone="muted" mono>Editable plans / Progress tracking</Text>
   </WindowFrame>
 }
 

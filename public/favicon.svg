@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Phani Kumar</title>
-  <rect width="64" height="64" rx="12" fill="#050505"/>
-  <g fill="none" stroke="#fffcf9" stroke-width="6" stroke-linecap="square" stroke-linejoin="round">
+  <rect width="64" height="64" rx="4" fill="#315c46"/>
+  <g fill="none" stroke="#f6f3ec" stroke-width="6" stroke-linecap="square" stroke-linejoin="round">
     <path d="M12 47V17h10c12 0 12 15 0 15H12"/>
     <path d="M38 17v30m13-30L38 32l14 15"/>
   </g>
