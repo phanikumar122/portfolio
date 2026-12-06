@@ -12,6 +12,7 @@ it('protects the submitted message while direct delivery is pending', async () =
   vi.stubGlobal('fetch', vi.fn().mockReturnValue(pending))
   const user = userEvent.setup()
   render(<Contact />)
+  await user.click(screen.getByText('Prefer a form? Write a message'))
   await user.type(screen.getByRole('textbox', { name: 'Your name' }), 'A visitor')
   await user.type(screen.getByRole('textbox', { name: 'Your email' }), 'visitor@example.com')
   await user.type(screen.getByRole('textbox', { name: 'Message' }), 'A project question')

@@ -7,8 +7,8 @@ const loadResumeModal = () => import('./ResumeModal').then(module => ({ default:
 const ResumeModal = lazy(loadResumeModal)
 
 const navigation = portfolio.navigation
-const desktopNavigation = navigation.filter(item => ['#top', '#work', '#expertise', '#credentials'].includes(item.href))
-const sectionIds = ['top', 'work', 'expertise', 'education', 'credentials', 'achievements', 'contact']
+const desktopNavigation = navigation.filter(item => item.href !== '#contact')
+const sectionIds = ['top', 'work', 'about', 'background', 'contact']
 
 export function SiteNav() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -79,12 +79,12 @@ export function SiteNav() {
       <div className="studio-nav-inner">
         <a className="studio-brand" href="#top" aria-label="Phani Kumar home">
           <span className="studio-brand-symbol" aria-hidden="true">PK</span>
-          <span className="studio-brand-name">Portfolio</span>
+          <span className="studio-brand-name">Phani Kumar</span>
         </a>
 
         <nav className="studio-desktop-nav" aria-label="Main navigation">
           {desktopNavigation.map((item) => {
-            const isActive = activeSection === item.href
+            const isActive = activeSection === item.href || (item.href === '#about' && activeSection === '#background')
             return (
               <a
                 key={item.href}
@@ -108,7 +108,7 @@ export function SiteNav() {
               onClick={() => setResumeOpen(true)}
               aria-label="View Resume"
             >
-              <FileText size={14} /> Resume
+              <FileText size={14} aria-hidden="true" /> Résumé
             </button>
           )}
 
@@ -131,7 +131,7 @@ export function SiteNav() {
         <div className="studio-mobile-nav-top"><span>Menu</span><span>Esc to close</span></div>
         <nav aria-label="Mobile navigation">
           {navigation.map((item) => (
-            <a key={item.href} href={item.href} tabIndex={menuOpen ? 0 : -1} onClick={closeMenu} aria-current={activeSection === item.href ? 'location' : undefined}>
+            <a key={item.href} href={item.href} tabIndex={menuOpen ? 0 : -1} onClick={closeMenu} aria-current={activeSection === item.href || (item.href === '#about' && activeSection === '#background') ? 'location' : undefined}>
               <span>{item.label}</span><span aria-hidden="true">↗</span>
             </a>
           ))}
@@ -145,7 +145,7 @@ export function SiteNav() {
                 setResumeOpen(true)
               }}
             >
-              <FileText size={16} /> Resume
+              <FileText size={16} aria-hidden="true" /> Résumé
             </button>
           )}
         </nav>

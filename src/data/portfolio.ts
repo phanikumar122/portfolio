@@ -71,15 +71,10 @@ export const portfolio = {
     github: 'https://github.com/phanikumar122',
     linkedin: 'https://www.linkedin.com/in/phani-kumar-999022375/',
     resumeUrl: './resume.pdf',
-    portraitUrl: import.meta.env.BASE_URL + 'portrait.webp',
   },
   navigation: [
-    { label: 'Intro', href: '#top' },
-    { label: 'Projects', href: '#work' },
-    { label: 'Skills', href: '#expertise' },
-    { label: 'Education', href: '#education' },
-    { label: 'Certifications', href: '#credentials' },
-    { label: 'Awards', href: '#achievements' },
+    { label: 'Work', href: '#work' },
+    { label: 'About', href: '#about' },
     { label: 'Contact', href: '#contact' },
   ],
   skills: [

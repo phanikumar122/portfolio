@@ -1,26 +1,28 @@
-import { ScrollBackground } from './components/ScrollBackground'
+import { useRef } from 'react'
 import { SiteNav } from './components/SiteNav'
 import { Hero } from './components/Hero'
-import { Expertise } from './components/Expertise'
 import { ProjectShowcase } from './components/ProjectShowcase'
-import { Education } from './components/Education'
-import { Credentials } from './components/Credentials'
-import { Achievements } from './components/Achievements'
+import { About } from './components/About'
+import { Background } from './components/Background'
 import { Contact } from './components/Contact'
 import { Footer } from './components/Footer'
+import { ScrollBackdrop } from './components/ScrollBackdrop'
+import { useReducedMotion } from './hooks/useReducedMotion'
+import { useScrollMotion } from './hooks/useScrollMotion'
 
 export default function App() {
+  const root = useRef<HTMLDivElement>(null)
+  const reduced = useReducedMotion()
+  useScrollMotion(root, !reduced)
   return (
-    <div className="site-shell theme-monochrome">
-      <ScrollBackground />
+    <div ref={root} className="site-shell theme-forest">
+      <ScrollBackdrop enabled={!reduced} />
       <SiteNav />
       <main id="main-content" tabIndex={-1}>
         <Hero />
         <ProjectShowcase />
-        <Expertise />
-        <Education />
-        <Credentials />
-        <Achievements />
+        <About />
+        <Background />
         <Contact />
       </main>
       <Footer />

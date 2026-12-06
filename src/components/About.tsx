@@ -1,14 +1,40 @@
 import { ArrowUpRight } from 'lucide-react'
 import { portfolio } from '../data/portfolio'
 
+const proof: Record<string, { id: string; label: string }> = {
+  Build: { id: 'docviewer', label: 'docviewer' },
+  Data: { id: 'transport', label: 'Transport demand' },
+  'Cloud & DevOps': { id: 'mentora', label: 'Mentora' },
+  'Agentic AI': { id: 'syllabus-ai', label: 'Syllabus AI' },
+}
+
 export function About() {
   return (
-    <section className="studio-section studio-about section-shell section-padding" id="about" aria-labelledby="about-title">
-      <div className="studio-about-grid">
-        <div><h2 className="studio-heading" id="about-title">About</h2></div>
-        <div className="studio-about-story">
-          <p className="studio-description">I’m studying Computer Science &amp; Engineering at {portfolio.education.institution}. I work independently and in teams, including as Mentora’s core developer.</p>
-          <a className="studio-text-link" href="#education">Education <ArrowUpRight size={16} aria-hidden="true" /></a>
+    <section className="studio-about section-padding" id="about" aria-labelledby="about-title">
+      <div className="section-shell">
+        <div className="about-introduction">
+          <div><p className="section-eyebrow">02 / About</p><h2 className="studio-heading" id="about-title">About me.</h2></div>
+          <div className="about-copy">
+            <p className="about-lead">Computer Science undergraduate.<br />Full-stack builder.</p>
+            <div className="about-links">
+              <a href={portfolio.person.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={16} aria-hidden="true" /></a>
+              <a href={portfolio.person.linkedin} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={16} aria-hidden="true" /></a>
+              <a href={portfolio.person.resumeUrl} target="_blank" rel="noreferrer">Résumé <ArrowUpRight size={16} aria-hidden="true" /></a>
+            </div>
+          </div>
+        </div>
+        <div className="capabilities" id="expertise">
+          <div className="capabilities-heading"><h3>Toolkit</h3></div>
+          <div className="capability-grid">
+            {portfolio.skills.map(group => (
+              <div className="capability" key={group.title}>
+                <span className="capability-index" aria-hidden="true">{group.index}</span>
+                <h4>{group.title === 'Agentic AI' ? 'Applied AI' : group.title}</h4>
+                <ul aria-label={group.title + ' technologies'}>{group.skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
+                <a href={'#project-' + proof[group.title].id}>{proof[group.title].label} <ArrowUpRight size={15} aria-hidden="true" /></a>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

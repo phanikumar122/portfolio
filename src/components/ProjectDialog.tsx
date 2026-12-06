@@ -28,7 +28,8 @@ export function ProjectDialog({ project, onClose }: ProjectDialogProps) {
         return
       }
       if (event.key !== 'Tab' || !dialogRef.current) return
-      const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'))
+      const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], summary, [tabindex]:not([tabindex="-1"])'))
+        .filter(element => !element.closest('details:not([open])') || element.tagName === 'SUMMARY')
       if (!focusable.length) return
       const first = focusable[0]
       const last = focusable[focusable.length - 1]
@@ -63,13 +64,16 @@ export function ProjectDialog({ project, onClose }: ProjectDialogProps) {
             <h2 id="project-dialog-title">{project.title}</h2>
             <p id="project-dialog-description" className="studio-description">{project.description}</p>
             {project.role && <div className="studio-project-dialog-block"><h3>My role</h3><p>{project.role}</p></div>}
-            <div className="studio-project-dialog-block"><h3>Implementation focus</h3><p>{project.focus}</p></div>
-            <div className="studio-project-dialog-block"><h3>The challenge</h3><p>{project.problem}</p></div>
-            <div className="studio-project-dialog-block"><h3>Project capabilities</h3><ul>{project.features.map(feature => <li key={feature}>{feature}</li>)}</ul></div>
-            {project.decision && <div className="studio-project-dialog-block"><h3>Engineering decision</h3><p>{project.decision}</p></div>}
-            {project.lesson && <div className="studio-project-dialog-block"><h3>Technical takeaway</h3><p>{project.lesson}</p></div>}
-            <div className="studio-project-dialog-block"><h3>Documented outcome</h3><p>{project.outcome}</p><p className="studio-project-evidence">{project.evidence}</p>{project.evidenceUrl && <a className="studio-text-link" href={project.evidenceUrl} target="_blank" rel="noreferrer">Review source <ArrowUpRight size={14} /></a>}</div>
-            <div className="studio-project-dialog-block"><h3>Technology</h3><ul className="studio-project-stack">{project.stack.map(item => <li key={item}>{item}</li>)}</ul></div>
+            <div className="studio-project-dialog-block"><h3>Built with</h3><ul className="studio-project-stack">{project.stack.map(item => <li key={item}>{item}</li>)}</ul></div>
+            <div className="studio-project-dialog-block"><h3>Features</h3><ul>{project.features.map(feature => <li key={feature}>{feature}</li>)}</ul></div>
+            <details className="project-detail-disclosure">
+              <summary>Engineering notes</summary>
+              <div className="studio-project-dialog-block"><h3>Focus</h3><p>{project.focus}</p></div>
+              <div className="studio-project-dialog-block"><h3>Challenge</h3><p>{project.problem}</p></div>
+              {project.decision && <div className="studio-project-dialog-block"><h3>Decision</h3><p>{project.decision}</p></div>}
+              {project.lesson && <div className="studio-project-dialog-block"><h3>Takeaway</h3><p>{project.lesson}</p></div>}
+            </details>
+            <div className="studio-project-dialog-block"><h3>Evidence & limitations</h3><p>{project.outcome}</p><p className="studio-project-evidence">{project.evidence}</p>{project.evidenceUrl && <a className="studio-text-link" href={project.evidenceUrl} target="_blank" rel="noreferrer">Review source <ArrowUpRight size={14} /></a>}</div>
             <div className="studio-project-dialog-actions">{project.github && <a className="studio-button studio-button--primary" href={project.github} target="_blank" rel="noreferrer"><Github size={16} /> View code <ArrowUpRight size={15} /></a>}{project.live && <a className="studio-button studio-button--outline" href={project.live} target="_blank" rel="noreferrer"><ExternalLink size={16} /> Live demo</a>}</div>
           </div>
         </div>

@@ -56,11 +56,8 @@ export function Contact() {
     <section className="studio-section studio-contact section-shell section-padding" id="contact" aria-labelledby="contact-title">
       <div className="studio-contact-grid">
         <div className="studio-contact-intro">
-          <div>
-            <h2 className="studio-heading" id="contact-title">
-              Contact
-            </h2>
-          </div>
+          <p className="section-eyebrow">04 / Contact</p>
+          <h2 className="studio-heading" id="contact-title"><em>Let’s talk.</em></h2>
           <div className="studio-contact-links">
             <a className="studio-contact-email" href={`mailto:${portfolio.person.email}`}>{portfolio.person.email}<ArrowUpRight size={20} /></a>
             <button type="button" className="studio-copy-button" onClick={() => copy(portfolio.person.email)}>
@@ -73,15 +70,16 @@ export function Contact() {
             </div>
             {portfolio.person.resumeUrl && (
               <a className="studio-button studio-button--outline" href={portfolio.person.resumeUrl} target="_blank" rel="noreferrer">
-                <FileText size={16} /> View Resume <ArrowUpRight size={16} />
+                <FileText size={16} aria-hidden="true" /> View résumé <ArrowUpRight size={16} aria-hidden="true" />
               </a>
             )}
           </div>
         </div>
 
-        <div className="studio-contact-form-wrap">
-          <div className="studio-form-heading"><h3>Message</h3><ArrowUpRight size={24} aria-hidden="true" /></div>
-          <p id="contact-form-description" className="studio-form-help">{FORMSPREE_ENDPOINT ? 'Send a message directly to my inbox.' : 'This form prepares a draft in your email app. You’ll review and send it there.'}</p>
+        <details className="studio-contact-form-wrap">
+          <summary>Prefer a form? Write a message <ArrowUpRight size={18} aria-hidden="true" /></summary>
+          <div className="studio-form-heading"><h3>Message</h3></div>
+          <p id="contact-form-description" className="studio-form-help">{FORMSPREE_ENDPOINT ? 'Direct inbox delivery.' : 'Opens an email draft. Review and send in your email app.'}</p>
           <form className="studio-contact-form" onSubmit={handleSubmit} aria-describedby="contact-form-description" onChange={() => { if (status !== 'sending') setStatus('idle') }}>
             <label>
               <span>Your name</span>
@@ -105,7 +103,7 @@ export function Contact() {
               {status === 'invalid' && 'Please add your name, email, and a message—not just spaces.'}
             </p>
           </form>
-        </div>
+        </details>
       </div>
     </section>
   )
