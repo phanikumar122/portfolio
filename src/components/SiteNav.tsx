@@ -1,5 +1,5 @@
-import { FileText, Github, Linkedin, Mail, Menu, X } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, FileText, Github, Linkedin, Mail, Menu, X } from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { portfolio } from '../data/portfolio'
 import { useActiveSection } from '../hooks/useActiveSection'
@@ -7,10 +7,10 @@ const loadResumeModal = () => import('./ResumeModal').then(module => ({ default:
 const ResumeModal = lazy(loadResumeModal)
 
 const navigation = portfolio.navigation
-const desktopNavigation = navigation.filter(item => item.href !== '#contact')
+const desktopNavigation = [{ label: 'Home', href: '#top' }, ...navigation]
 const sectionIds = ['top', 'work', 'about', 'background', 'contact']
 
-export function SiteNav() {
+export function SiteNav({ children }: { children?: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [resumeOpen, setResumeOpen] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
@@ -53,7 +53,7 @@ export function SiteNav() {
 
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth > 900) setMenuOpen(false)
+      if (window.innerWidth > 700) setMenuOpen(false)
     }
 
     window.addEventListener('resize', handleResize)
@@ -79,7 +79,6 @@ export function SiteNav() {
       <div className="studio-nav-inner">
         <a className="studio-brand" href="#top" aria-label="Phani Kumar home">
           <span className="studio-brand-symbol" aria-hidden="true">PK</span>
-          <span className="studio-brand-name">Phani Kumar</span>
         </a>
 
         <nav className="studio-desktop-nav" aria-label="Main navigation">
@@ -99,6 +98,7 @@ export function SiteNav() {
         </nav>
 
         <div className="studio-nav-actions">
+          {!menuOpen && children}
           {portfolio.person.resumeUrl && (
             <button
               type="button"
@@ -108,11 +108,10 @@ export function SiteNav() {
               onClick={() => setResumeOpen(true)}
               aria-label="View Resume"
             >
-              <FileText size={14} aria-hidden="true" /> Résumé
+              Résumé <ArrowUpRight size={18} aria-hidden="true" />
             </button>
           )}
 
-          <a className="studio-nav-contact" href="#contact" aria-current={activeSection === '#contact' ? 'location' : undefined}>Contact <Mail size={14} /></a>
           <button
             ref={menuButtonRef}
             className="studio-menu-toggle"
@@ -132,7 +131,7 @@ export function SiteNav() {
         <nav aria-label="Mobile navigation">
           {navigation.map((item) => (
             <a key={item.href} href={item.href} tabIndex={menuOpen ? 0 : -1} onClick={closeMenu} aria-current={activeSection === item.href || (item.href === '#about' && activeSection === '#background') ? 'location' : undefined}>
-              <span>{item.label}</span><span aria-hidden="true">↗</span>
+              <span>{item.label}</span><ArrowUpRight aria-hidden="true" />
             </a>
           ))}
           {portfolio.person.resumeUrl && (

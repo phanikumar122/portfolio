@@ -15,11 +15,26 @@ export function mountPageScrollMotion(root: HTMLElement) {
     media.add({ desktop: '(min-width: 901px)', mobile: '(max-width: 900px)', reduced: '(prefers-reduced-motion: reduce)' }, context => {
       if (context.conditions?.reduced) return
       const desktop = context.conditions?.desktop
-      root.querySelectorAll<HTMLElement>('.featured-project-preview').forEach(preview => {
-        gsap.fromTo(preview,
-          { rotationX: desktop ? 8 : 3, rotationY: desktop ? -5 : 0, y: desktop ? 34 : 16, transformPerspective: 1200, transformOrigin: '50% 50%' },
-          { rotationX: desktop ? -4 : -2, rotationY: desktop ? 3 : 0, y: desktop ? -24 : -10, ease: 'none',
-            scrollTrigger: { trigger: preview.closest('article'), start: 'top bottom', end: 'bottom top', scrub: .6, invalidateOnRefresh: true } })
+      const contours = root.querySelectorAll('.contour')
+      if (contours.length) {
+        gsap.fromTo(contours, { yPercent: -12 }, {
+          yPercent: 12, rotation: 36, ease: 'none',
+          scrollTrigger: { trigger: root, start: 'top top', end: 'max', scrub: .65 },
+        })
+      }
+      // Pause decorative loops when their section leaves the viewport.
+      root.querySelectorAll<HTMLElement>('.landscape').forEach(scene => {
+        ScrollTrigger.create({
+          trigger: scene, start: 'top bottom',
+          end: () => 'bottom ' + ((root.querySelector('header')?.offsetHeight ?? 0) + 1),
+          toggleClass: 'in-view',
+        })
+      })
+      root.querySelectorAll<HTMLImageElement>('.project-preview-surface > img').forEach(image => {
+        gsap.fromTo(image,
+          { rotationX: desktop ? 2 : 0, rotationY: desktop ? -1 : 0, y: desktop ? 4 : 2, transformPerspective: 1200 },
+          { rotationX: desktop ? -1 : 0, rotationY: desktop ? 1 : 0, y: desktop ? -4 : -2, ease: 'none',
+            scrollTrigger: { trigger: image.closest('article'), start: 'top bottom', end: 'bottom top', scrub: .6, invalidateOnRefresh: true } })
       })
       root.querySelectorAll<HTMLElement>('.background-heading, .capabilities-heading').forEach(heading => {
         gsap.fromTo(heading, { y: 16 }, { y: -8, ease: 'none',
@@ -51,7 +66,7 @@ export function mountPageScrollMotion(root: HTMLElement) {
         installMotion()
         refresh()
       })
-      projectsObserver.observe(projects, { childList: true })
+      projectsObserver.observe(projects, { childList: true, subtree: true })
     }
     // Filtering, disclosure, images, fonts and mobile reflow can change layout.
     observer = new ResizeObserver(refresh)

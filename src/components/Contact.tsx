@@ -53,11 +53,11 @@ export function Contact() {
   }
 
   return (
-    <section className="studio-section studio-contact section-shell section-padding" id="contact" aria-labelledby="contact-title">
-      <div className="studio-contact-grid">
+    <section className="studio-section studio-contact section-padding" id="contact" tabIndex={-1} aria-labelledby="contact-title">
+      <div className="studio-contact-grid section-shell">
         <div className="studio-contact-intro">
-          <p className="section-eyebrow">04 / Contact</p>
-          <h2 className="studio-heading" id="contact-title"><em>Let’s talk.</em></h2>
+          <p className="section-eyebrow">Contact</p>
+          <h2 className="studio-heading" id="contact-title">Let’s talk.</h2>
           <div className="studio-contact-links">
             <a className="studio-contact-email" href={`mailto:${portfolio.person.email}`}>{portfolio.person.email}<ArrowUpRight size={20} /></a>
             <button type="button" className="studio-copy-button" onClick={() => copy(portfolio.person.email)}>
@@ -78,7 +78,6 @@ export function Contact() {
 
         <details className="studio-contact-form-wrap">
           <summary>Prefer a form? Write a message <ArrowUpRight size={18} aria-hidden="true" /></summary>
-          <div className="studio-form-heading"><h3>Message</h3></div>
           <p id="contact-form-description" className="studio-form-help">{FORMSPREE_ENDPOINT ? 'Direct inbox delivery.' : 'Opens an email draft. Review and send in your email app.'}</p>
           <form className="studio-contact-form" onSubmit={handleSubmit} aria-describedby="contact-form-description" onChange={() => { if (status !== 'sending') setStatus('idle') }}>
             <label>
@@ -96,11 +95,11 @@ export function Contact() {
             <button type="submit" className="studio-button studio-button--primary" disabled={status === 'sending'}>
               {status === 'sending' ? 'Sending…' : FORMSPREE_ENDPOINT ? 'Send message' : 'Prepare email'} <Send size={16} />
             </button>
-            <p className="studio-form-status" role="status" aria-live="polite">
+            <p className="studio-form-status" data-status={status} role="status" aria-live="polite">
               {status === 'sent' && 'Message sent — I’ll get back to you soon.'}
               {status === 'draft' && 'Email draft prepared. If your email app didn’t open, use the email address on this page.'}
               {status === 'error' && 'Something went wrong — email me directly instead.'}
-              {status === 'invalid' && 'Please add your name, email, and a message—not just spaces.'}
+              {status === 'invalid' && 'Please enter your name, email and a message. Spaces alone aren’t enough.'}
             </p>
           </form>
         </details>
