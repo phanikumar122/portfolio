@@ -4,7 +4,7 @@ import { portfolio } from '../data/portfolio'
 export function Background() {
   return (
     <section className="studio-background section-shell section-padding" id="background" aria-labelledby="background-title">
-      <div className="background-heading"><p className="section-eyebrow">03 / Background</p><h2 className="studio-heading" id="background-title">Background.</h2></div>
+      <div className="background-heading"><h2 className="studio-heading" id="background-title">Background.</h2></div>
       <div className="background-grid">
         <div className="background-education" id="education">
           <h3>Education</h3>

@@ -1,32 +1,37 @@
 import { useEffect, useState } from 'react'
 
-/**
- * Tracks which page section is currently in view so the nav can highlight it.
- * Sections are matched by the `href="#id"` values passed in.
- */
+/** Keep a stable reading position in the viewport, including short final sections. */
 export function useActiveSection(ids: string[]) {
-  const [active, setActive] = useState<string>('')
+  const [active, setActive] = useState(ids[0] ? '#' + ids[0] : '')
 
   useEffect(() => {
-    if (!ids.length || typeof IntersectionObserver === 'undefined') return
-
-    const sections = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el))
+    const sections = ids.map(id => document.getElementById(id))
+      .filter((element): element is HTMLElement => Boolean(element))
     if (!sections.length) return
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(`#${entry.target.id}`)
-        })
-      },
-      // Activate when a section crosses the upper-middle band of the viewport.
-      { rootMargin: '-40% 0px -55% 0px', threshold: 0 }
-    )
-
-    sections.forEach((section) => observer.observe(section))
-    return () => observer.disconnect()
+    const header = document.querySelector('header.studio-nav')
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
+      const headerHeight = header?.getBoundingClientRect().height ?? 0
+      const readingLine = Math.max(window.innerHeight * .35, headerHeight + 1)
+      const current = bottom ? sections.at(-1) : sections.reduce((previous, section) =>
+        section.getBoundingClientRect().top <= readingLine ? section : previous)
+      if (current) setActive('#' + current.id)
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule)
+    sections.forEach(section => observer?.observe(section))
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    update()
+    return () => {
+      cancelAnimationFrame(frame)
+      observer?.disconnect()
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+    }
   }, [ids])
 
   return active

@@ -1,34 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+/** Nested elevation lines, faded at the page edges to keep copy readable. */
+const rings = Array.from({ length: 26 }, (_, i) => (
+  <path key={i} transform={`rotate(${i * 1.3}) scale(${.2 + i * .03})`}
+    vectorEffect="non-scaling-stroke"
+    d="M-375 30 C-360 -76 -236 -84 -212 -214 S-88 -420 33 -377
+       S116 -244 216 -208 S395 -55 340 45 S220 108 175 250
+       S-22 402 -122 307 S-202 216 -278 194 S-395 124 -375 30Z" />
+))
 
-/** Decorative depth sits behind the page; it never captures scrolling or focus. */
-export function ScrollBackdrop({ enabled }: { enabled: boolean }) {
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const [ready, setReady] = useState(false)
-  useEffect(() => {
-    const element = canvas.current
-    if (!enabled || !element || typeof WebGL2RenderingContext === 'undefined') return
-    let cancelled = false
-    let dispose: (() => void) | undefined
-    void import('./scrollBackdropScene').then(({ mountScrollBackdrop }) => {
-      if (cancelled) return
-      dispose = mountScrollBackdrop(element, () => { if (!cancelled) setReady(false) })
-      setReady(true)
-    }).catch(error => {
-      if (!cancelled) { setReady(false); console.warn('Background WebGL unavailable; keeping static contours.', error) }
-    })
-    return () => { cancelled = true; dispose?.() }
-  }, [enabled])
-
+export function ScrollBackdrop() {
   return (
     <div className="site-background" aria-hidden="true">
-      <div className="site-background-still" hidden={enabled && ready}>
-        <svg viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
-          {Array.from({ length: 13 }, (_, index) => (
-            <path key={index} d={`M ${850 + index * 22} -100 C ${560 + index * 24} 220, ${1500 + index * 14} 380, ${870 + index * 22} 1100`} />
-          ))}
+      {['west', 'east'].map(side => (
+        <svg key={side} className={`contour contour-${side}`} viewBox="-440 -440 880 880" focusable="false">
+          {rings}
         </svg>
-      </div>
-      <canvas ref={canvas} className="site-background-canvas" hidden={!enabled || !ready} />
+      ))}
     </div>
   )
 }

@@ -1,47 +1,60 @@
-import { act, render } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ScrollBackdrop } from './ScrollBackdrop'
+import { act, cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, expect, it, vi } from 'vitest'
+import App from '../App'
 
-const mount = vi.hoisted(() => vi.fn())
 const dispose = vi.hoisted(() => vi.fn())
-vi.mock('./scrollBackdropScene', () => ({ mountScrollBackdrop: mount }))
-afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks() })
+const mount = vi.hoisted(() => vi.fn(() => dispose))
+vi.mock('./pageScrollMotion', () => ({ mountPageScrollMotion: mount }))
 
-describe('scroll background', () => {
-  it('keeps static contours without WebGL', () => {
-    vi.stubGlobal('WebGL2RenderingContext', undefined)
-    const { container } = render(<ScrollBackdrop enabled />)
-    expect(container.querySelector('.site-background-still')).toBeVisible()
-    expect(container.querySelector('canvas')).not.toBeVisible()
-    expect(container.querySelector('.site-background')).toHaveAttribute('aria-hidden', 'true')
-    expect(mount).not.toHaveBeenCalled()
-  })
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+  vi.clearAllMocks()
+})
 
-  it('disposes WebGL when motion is disabled and restores the still view', async () => {
-    vi.stubGlobal('WebGL2RenderingContext', class {})
-    mount.mockReturnValue(dispose)
-    const { container, rerender, unmount } = render(<ScrollBackdrop enabled />)
-    await act(async () => { await vi.dynamicImportSettled() })
-    expect(container.querySelector('canvas')).toBeVisible()
-    expect(container.querySelector('.site-background-still')).not.toBeVisible()
-    rerender(<ScrollBackdrop enabled={false} />)
-    expect(dispose).toHaveBeenCalledOnce()
-    expect(container.querySelector('.site-background-still')).toBeVisible()
-    expect(container.querySelector('canvas')).not.toBeVisible()
-    rerender(<ScrollBackdrop enabled />)
-    await act(async () => { await vi.dynamicImportSettled() })
-    expect(mount).toHaveBeenCalledTimes(2)
-    unmount()
-    expect(dispose).toHaveBeenCalledTimes(2)
-  })
+it('keeps the page contours decorative and out of the keyboard order', () => {
+  const { container } = render(<App />)
+  const backdrop = container.querySelector('.site-background')
+  expect(backdrop).toHaveAttribute('aria-hidden', 'true')
+  expect(backdrop?.querySelectorAll('svg[focusable=false]')).toHaveLength(2)
+})
 
-  it('returns to static contours after context loss', async () => {
-    vi.stubGlobal('WebGL2RenderingContext', class {})
-    mount.mockReturnValue(dispose)
-    const { container } = render(<ScrollBackdrop enabled />)
-    await act(async () => { await vi.dynamicImportSettled() })
-    act(mount.mock.calls[0][1] as () => void)
-    expect(container.querySelector('.site-background-still')).toBeVisible()
-    expect(container.querySelector('canvas')).not.toBeVisible()
-  })
+it('pauses and resumes motion without removing the sun control or changing its value', async () => {
+  const user = userEvent.setup()
+  const { container, unmount } = render(<App />)
+  await act(async () => { await vi.dynamicImportSettled() })
+  const slider = screen.getByRole('slider')
+  await user.click(screen.getByRole('button', { name: 'Pause landscape motion' }))
+  expect(container.firstElementChild).toHaveAttribute('data-motion', 'off')
+  expect(dispose).toHaveBeenCalledOnce()
+  expect(slider).toBeEnabled()
+  await user.click(screen.getByRole('button', { name: 'Resume landscape motion' }))
+  await act(async () => { await vi.dynamicImportSettled() })
+  expect(mount).toHaveBeenCalledTimes(2)
+  expect(slider).toHaveValue('70')
+  unmount()
+  expect(dispose).toHaveBeenCalledTimes(2)
+})
+
+it('respects initial and live changes to reduced motion', async () => {
+  const listeners = new Set<() => void>()
+  const preference = {
+    matches: true,
+    addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+    removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+  }
+  vi.stubGlobal('matchMedia', () => preference)
+  const { unmount } = render(<App />)
+  await act(async () => { await vi.dynamicImportSettled() })
+  expect(screen.queryByRole('button', { name: /landscape motion/i })).not.toBeInTheDocument()
+  expect(mount).not.toHaveBeenCalled()
+  act(() => { preference.matches = false; listeners.forEach(listener => listener()) })
+  await act(async () => { await vi.dynamicImportSettled() })
+  expect(mount).toHaveBeenCalledOnce()
+  act(() => { preference.matches = true; listeners.forEach(listener => listener()) })
+  expect(dispose).toHaveBeenCalledOnce()
+  expect(screen.getByRole('slider')).toBeEnabled()
+  unmount()
+  expect(listeners.size).toBe(0)
 })

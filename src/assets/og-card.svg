@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>Phani Kumar — Full-stack AI engineer</title>
+  <style>
+    @font-face { font-family: Anton; src: url('../../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2'); }
+    @font-face { font-family: Plex; src: url('../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2'); }
+    text { fill: #191916; font-family: Plex, monospace; }
+  </style>
+  <rect width="1200" height="630" fill="#f7f4eb"/>
+  <image href="range.webp" width="1200" height="630" preserveAspectRatio="xMidYMax slice"/>
+  <path d="M68 200h48" stroke="#f5441e" stroke-width="4"/>
+  <text x="134" y="207" font-size="23" letter-spacing="2">FULL-STACK AI ENGINEER</text>
+  <text x="64" y="355" style="font-family: Anton, sans-serif" font-size="126" letter-spacing="-3.4">PHANI KUMAR</text>
+  <rect x="669" y="338" width="17" height="17" fill="#f5441e"/>
+  <text x="67" y="426" font-size="24">phani-kumar.dev</text>
+</svg>

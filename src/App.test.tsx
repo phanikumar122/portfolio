@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { portfolio } from './data/portfolio'
 
-const heroHeading = /Interfaces\. Systems\. Made to work\./
+const heroHeading = 'Phani Kumar'
 vi.mock('./components/pageScrollMotion', () => ({ mountPageScrollMotion: () => () => undefined }))
 
 describe('portfolio experience', () => {
@@ -13,7 +13,7 @@ describe('portfolio experience', () => {
     const initialHash = window.location.hash
     Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() })
     render(<App />)
-    const work = screen.getByRole('region', { name: 'Selected work.' })
+    const work = screen.getByRole('region', { name: 'Selected work' })
     const proof = screen.getByRole('link', { name: /^docviewer$/i })
     try {
       await user.click(proof)
@@ -29,12 +29,12 @@ describe('portfolio experience', () => {
 
   it('displays all seven projects on initial load', () => {
     render(<App />)
-    const work = screen.getByRole('region', { name: 'Selected work.' })
+    const work = screen.getByRole('region', { name: 'Selected work' })
     expect(screen.getByText('Vinnakota Phani Kumar')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: heroHeading })).toBeInTheDocument()
-    expect(within(work).getAllByRole('button', { name: /view .* case study/i })).toHaveLength(portfolio.projects.length)
+    expect(within(work).getAllByRole('button', { name: /^read case study for /i })).toHaveLength(portfolio.projects.length)
     portfolio.projects.forEach(project => {
-      expect(screen.getByRole('button', { name: `View ${project.title} case study` })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: `Read case study for ${project.title}` })).toBeInTheDocument()
     })
   })
 
@@ -50,7 +50,7 @@ describe('portfolio experience', () => {
   it('opens and closes an accessible project detail dialog', async () => {
     const user = userEvent.setup()
     render(<App />)
-    const trigger = screen.getByRole('button', { name: 'View Mentora case study' })
+    const trigger = screen.getByRole('button', { name: 'Read case study for Mentora' })
     await user.click(trigger)
     await act(async () => { await vi.dynamicImportSettled() })
     const dialog = await screen.findByRole('dialog')
@@ -58,6 +58,30 @@ describe('portfolio experience', () => {
     await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(trigger).toHaveFocus()
+  })
+
+  it('closes the case study and moves keyboard focus to Contact when its final link is followed', async () => {
+    const user = userEvent.setup()
+    const originalUrl = window.location.href
+    render(<div id="root"><App /></div>)
+    try {
+      await user.click(screen.getByRole('button', { name: 'Read case study for SkillTern' }))
+      const dialog = await screen.findByRole('dialog', { name: 'SkillTern' })
+      const link = within(dialog).getByRole('link', { name: 'Contact Phani' })
+      expect(link).toHaveAttribute('href', '#contact')
+      expect(document.getElementById('root')).toHaveAttribute('inert')
+      await user.tab({ shift: true })
+      expect(link).toHaveFocus()
+      await user.keyboard('{Enter}')
+      await waitFor(() => expect(window.location.hash).toBe('#contact'))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(document.getElementById('root')).not.toHaveAttribute('inert')
+      expect(document.getElementById('contact')).toHaveFocus()
+      await user.tab()
+      expect(screen.getByRole('link', { name: portfolio.person.email })).toHaveFocus()
+    } finally {
+      window.history.replaceState(null, '', originalUrl)
+    }
   })
 
   it('shows all capability groups and technologies without hidden tabs', () => {
@@ -104,9 +128,9 @@ describe('portfolio experience', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: /copy failed/i })).toBeInTheDocument())
   })
 
-  it('uses the selected ivory, charcoal and forest theme', () => {
+  it('uses one print-inspired theme', () => {
     const { container } = render(<App />)
-    expect(container.querySelector('.site-shell')).toHaveClass('theme-forest')
+    expect(container.querySelector('.site-shell')).toHaveClass('theme-print')
     expect(screen.queryByRole('button', { name: /switch to (light|dark) theme/i })).not.toBeInTheDocument()
   })
 
@@ -123,8 +147,7 @@ describe('portfolio experience', () => {
   it('identifies the developer and provides social profile links', () => {
     const { container } = render(<App />)
     expect(screen.getByRole('heading', { level: 1, name: heroHeading })).toBeInTheDocument()
-    expect(container.querySelector('.hero-role')).toHaveTextContent('Phani Kumar / Full-stack AI engineer')
-    expect(screen.getByText('Full-stack · Cloud · Applied AI')).toBeInTheDocument()
+    expect(container.querySelector('.hero-role')).toHaveTextContent('Full-stack AI engineer')
     const footer = screen.getByRole('navigation', { name: 'Footer links' })
     expect(within(footer).getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', portfolio.person.linkedin)
     expect(within(footer).getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', portfolio.person.github)
@@ -143,30 +166,41 @@ describe('portfolio experience', () => {
     expect(screen.getByRole('textbox', { name: /^message$/i })).toBeVisible()
   })
 
-  it('uses a kinetic iris and a non-interactive page background instead of the portrait', () => {
+  it('keeps the interactive lake in About and the landscape in the introduction', () => {
     const { container } = render(<App />)
-    expect(screen.getByRole('figure', { name: 'Interactive kinetic iris' })).toBeInTheDocument()
+    expect(screen.getByRole('slider', { name: 'Sun position' })).toBeInTheDocument()
     expect(screen.queryByRole('img', { name: 'Phani Kumar' })).not.toBeInTheDocument()
-    expect(container.querySelector('.site-background')).toHaveAttribute('aria-hidden', 'true')
+    expect(container.querySelector('#about .mountain-lake')).toBeInTheDocument()
+    expect(container.querySelector('#top .hero-landscape')).toHaveAttribute('aria-hidden', 'true')
   })
 
-  it('features three projects with honest previews and keeps four in the directory', () => {
+  it('pairs each featured project with its screenshot, contribution, result and labeled destinations', () => {
     const { container } = render(<App />)
-    const projects = screen.getByRole('region', { name: 'Selected work.' })
     const featured = container.querySelectorAll('.featured-project')
-    expect(featured).toHaveLength(3)
-    expect(Array.from(featured).map(card => card.id)).toEqual(['project-mentora', 'project-syllabus-ai', 'project-docviewer'])
+    expect(Array.from(featured).map(card => card.id)).toEqual(['project-mentora', 'project-transport', 'project-goodfind'])
     expect(container.querySelectorAll('.directory-project')).toHaveLength(4)
-    const mentora = screen.getByRole('article', { name: 'Mentora' })
-    expect(within(mentora).getByRole('img')).toHaveAttribute('src', portfolio.projects[0].images?.[0].src)
-    expect(mentora).toHaveTextContent('Account required')
-    featured.forEach(card => {
-      if (card.id !== 'project-mentora') {
-        expect(card.querySelector('svg.project-artwork')).not.toBeNull()
-        expect(card).toHaveTextContent('Workflow concept · Not a screenshot')
+    const [mentora, transport, goodfind] = portfolio.projects
+    for (const project of [mentora, transport, goodfind]) {
+      const card = within(screen.getByRole('article', { name: project.title }))
+      const image = project.images?.[0]
+      if (!image) throw new Error('Missing featured screenshot for ' + project.title)
+      expect(card.getByRole('img', { name: image.alt })).toHaveAttribute('src', image.src)
+      expect(card.getByText(image.caption)).toBeVisible()
+      for (const fact of [project.problem, project.role, project.outcome]) {
+        expect(card.getByText(fact)).toBeVisible()
       }
-    })
-    expect(within(projects).getAllByRole('button', { name: /view .* case study/i })).toHaveLength(7)
+      expect(card.getByRole('button', { name: 'Read case study for ' + project.title })).toHaveAttribute('aria-haspopup', 'dialog')
+      expect(card.getByRole('link', { name: 'Live demo for ' + project.title })).toHaveAttribute('href', project.live)
+      expect(card.getByRole('link', { name: 'Source code for ' + project.title })).toHaveAttribute('href', project.github)
+    }
+  })
+
+  it('identifies the fallback illustration if a featured screenshot fails', () => {
+    render(<App />)
+    const card = within(screen.getByRole('article', { name: 'Mentora' }))
+    fireEvent.error(card.getByRole('img'))
+    expect(card.getByText(/screenshot is unavailable/i)).toBeVisible()
+    expect(card.getByRole('button', { name: 'Read case study for Mentora' })).toBeVisible()
   })
 
   it('opens case studies from the interactive visual preview', async () => {
@@ -180,19 +214,24 @@ describe('portfolio experience', () => {
     expect(trigger).toHaveFocus()
   })
 
-  it('removes the hero and floating page animation controls', () => {
+  it('keeps the motion control in the header and outside the hero', () => {
     render(<App />)
-    expect(screen.queryByRole('button', { name: /page motion|animation|open iris|reset sculpture/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pause landscape motion' }).closest('header')).toBeInTheDocument()
   })
 
   it('filters the project index and reports the visible total', async () => {
     const user = userEvent.setup()
     render(<App />)
     await user.click(screen.getByRole('button', { name: 'Data & AI' }))
-    expect(screen.getByText('Showing 2 projects')).toHaveAttribute('role', 'status')
-    const work = screen.getByRole('region', { name: 'Selected work.' })
+    expect(screen.getByText('2 projects')).toHaveAttribute('role', 'status')
+    const work = screen.getByRole('region', { name: 'Selected work' })
     expect(within(work).getByRole('heading', { name: 'Public Transport Demand Prediction' })).toBeInTheDocument()
     expect(within(work).getByRole('heading', { name: 'Syllabus AI' })).toBeInTheDocument()
     await waitFor(() => expect(within(work).queryByRole('heading', { name: 'Mentora' })).not.toBeInTheDocument())
+    const category = screen.getByRole('combobox', { name: 'Category' })
+    expect(category).toHaveValue('Data & AI')
+    await user.selectOptions(category, 'Hardware')
+    expect(screen.getByText('1 project')).toHaveAttribute('role', 'status')
+    expect(screen.getByRole('button', { name: 'Hardware' })).toHaveAttribute('aria-pressed', 'true')
   })
 })
