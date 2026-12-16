@@ -174,7 +174,7 @@ describe('portfolio experience', () => {
     expect(container.querySelector('#top .hero-landscape')).toHaveAttribute('aria-hidden', 'true')
   })
 
-  it('pairs each featured project with its screenshot, contribution, result and labeled destinations', () => {
+  it('pairs each featured illustration with its contribution, result and labeled destinations', () => {
     const { container } = render(<App />)
     const featured = container.querySelectorAll('.featured-project')
     expect(Array.from(featured).map(card => card.id)).toEqual(['project-mentora', 'project-transport', 'project-goodfind'])
@@ -182,10 +182,8 @@ describe('portfolio experience', () => {
     const [mentora, transport, goodfind] = portfolio.projects
     for (const project of [mentora, transport, goodfind]) {
       const card = within(screen.getByRole('article', { name: project.title }))
-      const image = project.images?.[0]
-      if (!image) throw new Error('Missing featured screenshot for ' + project.title)
-      expect(card.getByRole('img', { name: image.alt })).toHaveAttribute('src', image.src)
-      expect(card.getByText(image.caption)).toBeVisible()
+      expect(card.queryByRole('img')).not.toBeInTheDocument()
+      expect(card.getByRole('button', { name: 'Preview ' + project.title }).querySelector('svg[data-visual]')).toHaveAttribute('data-visual', project.visual)
       for (const fact of [project.problem, project.role, project.outcome]) {
         expect(card.getByText(fact)).toBeVisible()
       }
@@ -193,14 +191,6 @@ describe('portfolio experience', () => {
       expect(card.getByRole('link', { name: 'Live demo for ' + project.title })).toHaveAttribute('href', project.live)
       expect(card.getByRole('link', { name: 'Source code for ' + project.title })).toHaveAttribute('href', project.github)
     }
-  })
-
-  it('identifies the fallback illustration if a featured screenshot fails', () => {
-    render(<App />)
-    const card = within(screen.getByRole('article', { name: 'Mentora' }))
-    fireEvent.error(card.getByRole('img'))
-    expect(card.getByText(/screenshot is unavailable/i)).toBeVisible()
-    expect(card.getByRole('button', { name: 'Read case study for Mentora' })).toBeVisible()
   })
 
   it('opens case studies from the interactive visual preview', async () => {
@@ -212,6 +202,19 @@ describe('portfolio experience', () => {
     expect(await screen.findByRole('dialog', { name: 'Mentora' })).toBeInTheDocument()
     await user.keyboard('{Escape}')
     expect(trigger).toHaveFocus()
+  })
+
+  it('opens the illustrated project from a filtered list with its evidence caveat', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Hardware' }))
+    const print = screen.getByRole('button', { name: 'Preview Smart Hand Rehabilitation' })
+    await user.click(print)
+    const dialog = await screen.findByRole('dialog', { name: 'Smart Hand Rehabilitation' })
+    expect(dialog.querySelector('svg[data-visual=rehabilitation]')).toBeInTheDocument()
+    expect(within(dialog).getByText(/Engineering prototype/)).toBeVisible()
+    await user.keyboard('{Escape}')
+    expect(print).toHaveFocus()
   })
 
   it('keeps the motion control in the header and outside the hero', () => {

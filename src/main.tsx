@@ -8,6 +8,7 @@ import './styles/tokens.css'
 import './styles/portfolio.css'
 import './styles/landscape.css'
 import './styles/overlays.css'
+import './styles/cinematic.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

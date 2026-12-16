@@ -16,22 +16,8 @@
 .project-detail-disclosure > summary { cursor: pointer; min-height: 44px; padding: 12px 0; color: var(--accent); font-size: 14px; }
 .project-detail-disclosure[open] { padding-bottom: 24px; }
 .studio-project-dialog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
-.project-gallery { min-width: 0; }
-@media (min-width: 901px) and (min-height: 760px) {
-  .project-gallery { position: sticky; top: 110px; }
-}
 .studio-project-dialog-block h3 { color: var(--accent); }
 .resume-action-btn { min-width: 44px; }
-.project-gallery figure, figure.project-gallery { margin: 0; }
-.project-gallery-stage { aspect-ratio: 1.6; background: var(--surface); overflow: hidden; border-radius: var(--radius-sm); display: grid; place-items: center; }
-.project-gallery-image { width: 100%; height: 100%; object-fit: contain; }
-.project-gallery-caption { font-size: 14px; line-height: 1.65; color: var(--muted); margin: 14px 0; }
-.project-gallery-controls { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-.project-gallery-count { font: 12px var(--mono); color: var(--muted); }
-.project-gallery-button { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); font-size: 14px; }
-.project-gallery-button:hover:not(:disabled) { background: var(--surface-hover); }
-.project-gallery-error { padding: 20px; font-size: 13px; text-align: center; }
-.project-gallery-error .project-gallery-button { gap: 8px; }
 .resume-dialog { width: min(1080px, 100%); }
 .resume-modal-title-group, .resume-modal-actions { display: flex; align-items: center; gap: 10px; font-size: 14px; }
 .resume-modal-title-group > svg { flex-shrink: 0; }
@@ -44,8 +30,6 @@
 @media (max-width: 900px) {
   .studio-project-dialog-grid { grid-template-columns: 1fr; }
   .studio-project-dialog-visual { padding: 20px; border-right: 0; border-bottom: 1px solid var(--line); }
-  .studio-project-dialog-visual .project-gallery-stage { max-height: 350px; }
-  .studio-project-dialog-visual .project-gallery-image { min-height: 0; }
 }
 @media (max-width: 680px) {
   .studio-project-backdrop, .dialog-backdrop { padding: 10px; }

@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 import type { MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
 import type { Project } from '../data/portfolio'
-import { ProjectGallery } from './ProjectGallery'
+import { ProjectVisual } from './ProjectVisual'
 
 interface ProjectDialogProps {
   project: Project | null
@@ -69,7 +69,7 @@ export function ProjectDialog({ project, onClose }: ProjectDialogProps) {
           <button ref={closeButtonRef} type="button" className="studio-dialog-close" aria-label="Close project details" onClick={onClose}><X size={20} aria-hidden="true" /></button>
         </div>
         <div className="studio-project-dialog-grid">
-          <div className="studio-project-dialog-visual"><ProjectGallery key={project.id} project={project} /></div>
+          <div className="studio-project-dialog-visual"><ProjectVisual type={project.visual} /></div>
           <div className="studio-project-dialog-copy">
             <p id="project-dialog-description" className="studio-description">{project.description}</p>
             <div className="studio-project-dialog-block"><h3>Problem</h3><p>{project.problem}</p></div>

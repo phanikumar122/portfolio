@@ -8,16 +8,20 @@ The opening section pairs a mountain landscape with condensed Anton lettering. S
 
 The page follows **Hero → Featured work → More projects → About & capabilities → Background → Contact**.
 
-- The **hero** introduces Phani and his full-stack AI work. “View selected work” leads to the project section alongside links to GitHub, LinkedIn and email. The landscape switches to a separate crop at 700px and below.
-- **Featured work** opens with Mentora, followed by Public Transport Demand Prediction and GoodFind. Each row pairs a product screenshot with the problem, Phani’s contribution and the outcome. The contribution summaries draw on the portfolio résumé.
-- **More projects** lists the other four case studies. All seven appear by default. Category buttons on larger screens and a native selector on phones filter the same list.
-- **About** includes an interactive mountain lake, profile and résumé links, and a toolkit with project examples for Build, Data, Cloud & DevOps and Applied AI.
-- **Background:** education, certifications and awards consolidated into one section.
-- **Contact:** direct email and copy action first, with an optional form inside a closed native disclosure.
+- The **hero** introduces Phani and his full-stack AI work with a sequenced title entrance. The sun, transparent mountain print, birds, mist and foreground ridges move at separate depths as the visitor scrolls. Desktop pointer movement gently changes the camera angle. “View selected work” leads to the project section alongside links to GitHub, LinkedIn and email. The landscape switches to a separate crop at 700px and below.
+- **Featured work** opens with Mentora, followed by Public Transport Demand Prediction and GoodFind. Each row shows an original illustrated cover, the problem, Phani’s contribution, the outcome and selected technologies. Hover or keyboard-focus the covers for a lifting graduation cap, moving bus with turning wheels, and swinging shopping tag.
+- **More projects** pairs four original illustrations with the remaining case studies. All seven projects appear by default. Category buttons on larger screens and a native selector on phones filter the same list.
+- **About** includes an interactive mountain lake, profile and résumé links, and a grouped toolkit with locally bundled technology logos and project examples for Build, Data, Cloud & DevOps and Applied AI. Product marks come from Devicon; engineering practices use Lucide symbols.
+- **Background:** education and certifications followed by certificate-style award panels with original medal illustrations and links to the certificates.
+- **Contact:** a layered sunset landscape closes the journey, with direct email and copy action first and an optional form inside a closed native disclosure.
 
-Case studies keep the project title visible while visitors read the engineering notes, evidence and limitations. Each ends with a contact link that closes the dialog and moves focus to Contact. Dismissing a case study returns focus to its opener. On smaller screens, the project title, screenshot, summary and links form a single column.
+Case studies keep the project title visible while visitors read the engineering notes, evidence and limitations. Each ends with a contact link that closes the dialog and moves focus to Contact. Dismissing a case study returns focus to its opener. On smaller screens, the project title, illustration, summary and links form a single column.
 
-GSAP ScrollTrigger adds subtle depth to project screenshots inside fixed preview frames. The captions and click targets stay aligned as the page scrolls. Menus, case studies and the résumé preview use viewport portals with keyboard handling and focus restoration. Galleries advance manually.
+Case studies use the same original illustrations as the project list, with no product screenshots or gallery controls. Menus, case studies and the résumé preview use viewport portals with keyboard handling and focus restoration.
+
+GSAP ScrollTrigger moves the suns in the project illustrations as visitors scroll. A thin line under the navigation tracks page progress. The header pause control and reduced motion preference also cover these effects and the cover interactions.
+
+A staggered introduction, perspective title reveals, tilting project covers, orbit lines around the interactive lake, sequenced toolkit entrances and medal reveals add motion throughout the page. Desktop project artwork responds to the pointer with a small perspective rotation. Phones use smaller scroll movements and omit pointer effects. All effects use the existing GSAP dependency, SVG and CSS; no WebGL runtime is required.
 
 Birds glide over both landscapes and mist drifts across the ridges. Faint elevation lines in the margins move with scrolling. In About, drag horizontally or use the arrow keys to move the sun and its reflection. Home and End move the sun to either end of the sky. Vertical touch scrolling remains available.
 
@@ -41,7 +45,7 @@ npm run build
 npm run test:server
 ```
 
-The interaction tests cover the hero work link, featured screenshots and contributions, both category controls, project proof links, case-study contact navigation and focus restoration. They also cover capabilities, contact disclosure and clipboard feedback, motion preferences, screenshot galleries, navigation and the résumé preview.
+The interaction tests cover the hero work link, featured illustrations and contributions, both category controls, project proof links, case-study contact navigation and focus restoration. They also cover capabilities, contact disclosure and clipboard feedback, motion preferences, illustrated case studies, navigation and the résumé preview.
 
 The build runs TypeScript checking and writes static assets plus gzip and Brotli variants to `dist/`. Run `npm start` for the production server; its default port is 5173 and can be overridden with `PORT`. The server supports asset caching, conditional requests and PDF byte ranges. Static hosts can also serve `dist/` directly.
 
@@ -49,7 +53,7 @@ GitHub Pages uses separate build/upload and deployment jobs in `.github/workflow
 
 ## Content
 
-Edit content in `src/data/portfolio.ts`. All seven projects remain available, including genuine demo/prototype/source limitations. `ProjectVisual` supplies labelled conceptual illustrations where screenshots are unavailable; public screenshots live in `src/assets/projects/`.
+Edit content in `src/data/portfolio.ts`. `ProjectPrint` draws all seven illustrated covers; `ProjectVisual` reuses them in case studies. Product screenshots are not rendered. Each case study documents demo, prototype or source limitations.
 
 Replace `public/resume.pdf` to update the résumé. Update the canonical URL and social metadata in `index.html` when changing domains. To refresh the sharing image, open `/src/assets/og-card.svg` through the Vite dev server and export it at 1200 × 630 to `public/og-card.png`. The domain is part of the artwork.
 
@@ -62,3 +66,5 @@ Without `VITE_FORMSPREE_ENDPOINT`, the optional form prepares a draft in the vis
 ## Design sources
 
 `src/styles/tokens.css` defines shared tokens. Page styles live in `src/styles/portfolio.css`, motion and landscape styles in `src/styles/landscape.css`, and dialog styles in `src/styles/overlays.css`. The landscape crops and paper texture live in `src/assets/`.
+
+Technology logos are sourced from [Devicon](https://devicon.dev/) and bundled in `src/assets/technology/` with its MIT license. Brand marks belong to their respective owners.

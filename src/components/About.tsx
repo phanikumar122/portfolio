@@ -1,13 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
 import { MountainLake } from './MountainLake'
 import { portfolio } from '../data/portfolio'
-
-const proof: Record<string, { id: string; label: string }> = {
-  Build: { id: 'docviewer', label: 'docviewer' },
-  Data: { id: 'transport', label: 'Transport demand' },
-  'Cloud & DevOps': { id: 'mentora', label: 'Mentora' },
-  'Agentic AI': { id: 'syllabus-ai', label: 'Syllabus AI' },
-}
+import { Toolkit } from './Toolkit'
 
 export function About() {
   return (
@@ -26,19 +20,7 @@ export function About() {
           </div>
           <MountainLake />
         </div>
-        <div className="capabilities" id="expertise">
-          <div className="capabilities-heading"><h3>Toolkit</h3></div>
-          <div className="capability-grid">
-            {portfolio.skills.map(group => (
-              <div className="capability" key={group.title}>
-                <span className="capability-index" aria-hidden="true">{group.index}</span>
-                <h4>{group.title === 'Agentic AI' ? 'Applied AI' : group.title}</h4>
-                <ul aria-label={group.title + ' technologies'}>{group.skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
-                <a href={'#project-' + proof[group.title].id}>{proof[group.title].label} <ArrowUpRight size={15} aria-hidden="true" /></a>
-              </div>
-            ))}
-          </div>
-        </div>
+        <Toolkit />
       </div>
     </section>
   )

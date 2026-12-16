@@ -1,8 +1,8 @@
-import { ArrowRight, ExternalLink, Maximize2 } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ExternalLink } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import type { Project } from '../data/portfolio'
 import { portfolio } from '../data/portfolio'
-import { ProjectVisual } from './ProjectVisual'
+import { ProjectPrint } from './ProjectPrint'
 
 const loadProjectDialog = () => import('./ProjectDialog').then(module => ({ default: module.ProjectDialog }))
 const ProjectDialog = lazy(loadProjectDialog)
@@ -25,18 +25,12 @@ function matches(project: Project, filter: Filter) {
 }
 
 function ProjectPreview({ project, onOpen }: { project: Project; onOpen: () => void }) {
-  const image = project.images?.[0]
-  const [failed, setFailed] = useState(false)
   return (
-    <figure className="featured-project-preview">
-      <button type="button" className="project-preview-surface" onClick={onOpen} aria-haspopup="dialog" aria-label={'Preview ' + project.title} onPointerEnter={() => { void loadProjectDialog() }} onFocus={() => { void loadProjectDialog() }}>
-        {image && !failed
-          ? <img src={image.src} alt={image.alt} width={1440} height={900} loading="lazy" decoding="async" onError={() => setFailed(true)} />
-          : <ProjectVisual type={project.visual} />}
-        <span className="project-preview-open" aria-hidden="true"><Maximize2 size={16} /></span>
-      </button>
-      <figcaption>{image && !failed ? image.caption : 'Workflow illustration. The project screenshot is unavailable.'}</figcaption>
-    </figure>
+    <button type="button" className="project-print" aria-haspopup="dialog" aria-label={'Preview ' + project.title}
+      onClick={onOpen} onPointerEnter={() => { void loadProjectDialog() }} onFocus={() => { void loadProjectDialog() }}>
+      <span className="project-depth"><ProjectPrint type={project.visual} /></span>
+      <span className="project-preview-open"><ArrowUpRight size={18} aria-hidden="true" /></span>
+    </button>
   )
 }
 
@@ -120,6 +114,7 @@ export function ProjectShowcase() {
                 <div><dt>Problem</dt><dd>{project.problem}</dd></div>
                 <div><dt>My role</dt><dd>{project.role}</dd></div>
                 <div><dt>Outcome</dt><dd>{project.outcome}</dd></div>
+                <div><dt>Built with</dt><dd>{project.stack.slice(0, 3).join(' · ')}</dd></div>
               </dl>
               {actions(project)}
             </div>
@@ -128,10 +123,13 @@ export function ProjectShowcase() {
       </div>
       {more.length > 0 && (
         <div className="more-projects" id="more-work">
-          <div className="more-projects-heading"><h3>More projects</h3></div>
+          <div className={featured.length ? 'more-projects-heading' : 'sr-only'}>
+            <h3>{featured.length ? 'More projects' : filter}</h3>
+          </div>
           <div className="project-directory">
             {more.map(project => (
               <article key={project.id} id={'project-' + project.id} tabIndex={-1} className="directory-project" aria-labelledby={'project-title-' + project.id}>
+                <ProjectPreview project={project} onOpen={() => setSelected(project)} />
                 <div className="directory-project-copy">
                   <p className="project-meta">{categories[project.id]} <span>{project.role}</span></p>
                   <h4 id={'project-title-' + project.id}>{project.title}</h4>
