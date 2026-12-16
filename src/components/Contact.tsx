@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { portfolio } from '../data/portfolio'
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard'
+import { ClosingLandscape } from './ClosingLandscape'
 
 // Set VITE_FORMSPREE_ENDPOINT in .env (or paste here, e.g. https://formspree.io/f/xxxx) to enable
 // the contact form. If left blank, the form safely opens the visitor's mail client directly.
@@ -54,6 +55,7 @@ export function Contact() {
 
   return (
     <section className="studio-section studio-contact section-padding" id="contact" tabIndex={-1} aria-labelledby="contact-title">
+      <ClosingLandscape />
       <div className="studio-contact-grid section-shell">
         <div className="studio-contact-intro">
           <p className="section-eyebrow">Contact</p>

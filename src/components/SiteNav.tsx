@@ -76,6 +76,7 @@ export function SiteNav({ children }: { children?: ReactNode }) {
 
   return (
     <header className="studio-nav">
+      <span className="scroll-progress" aria-hidden="true" />
       <div className="studio-nav-inner">
         <a className="studio-brand" href="#top" aria-label="Phani Kumar home">
           <span className="studio-brand-symbol" aria-hidden="true">PK</span>

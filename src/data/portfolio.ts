@@ -1,9 +1,3 @@
-import mentoraEntry from '../assets/projects/mentora-entry-screenshot.webp'
-import goodfindStorefront from '../assets/projects/goodfind-storefront-screenshot.webp'
-import goodfindProduct from '../assets/projects/goodfind-product-screenshot.webp'
-import transportOverview from '../assets/projects/transport-overview-screenshot.webp'
-import transportPredictor from '../assets/projects/transport-predictor-screenshot.webp'
-
 export type ProjectVisual =
   | 'mentora'
   | 'transport'
@@ -12,12 +6,6 @@ export type ProjectVisual =
   | 'rehabilitation'
   | 'syllabus'
   | 'skilltern'
-
-export interface ProjectImage {
-  src: string
-  alt: string
-  caption: string
-}
 
 export interface Project {
   id: string
@@ -29,7 +17,6 @@ export interface Project {
   evidence: string
   evidenceUrl?: string
   role?: string
-  images?: ProjectImage[]
   decision?: string
   lesson?: string
   features: string[]
@@ -37,7 +24,6 @@ export interface Project {
   github?: string
   live?: string
   visual: ProjectVisual
-  accent: string
 }
 
 export interface SkillGroup {
@@ -108,7 +94,6 @@ export const portfolio = {
       id: 'mentora',
       title: 'Mentora',
       role: 'As a core developer, I helped build the assignment, attendance and announcement workflows.',
-      images: [{ src: mentoraEntry, alt: 'Mentora public sign-in page with campus workspace introduction and institutional login fields', caption: 'Mentora’s campus sign-in. An institutional account opens the student and staff portals.' }],
       decision: 'Separate the React client from Spring Boot services, with role-based access and STOMP over WebSockets for academic communication.',
       lesson: 'A static frontend still depends on correctly configured backend origins, authentication, and WebSocket services.',
       description: 'A shared academic workspace for students, teachers, and administrators.',
@@ -122,16 +107,11 @@ export const portfolio = {
       github: 'https://github.com/phanikumar122/Mentora',
       live: 'https://mentora-livid.vercel.app/',
       visual: 'mentora',
-      accent: 'lime',
     },
     {
       id: 'transport',
       title: 'Public Transport Demand Prediction',
       role: 'I designed our team’s ETL pipeline to clean the records and load them into a shared MySQL warehouse.',
-      images: [
-        { src: transportOverview, alt: 'Transport Pulse dashboard with modal distribution, demand charts, and route summary table', caption: 'Transport Pulse dashboard. Its displayed figures differ from the model scores in the linked evaluation CSV.' },
-        { src: transportPredictor, alt: 'Transport Pulse prediction interface with route, service, date, capacity, and fare inputs', caption: 'Public prediction interface. Displayed forecasts are not independently validated operational predictions.' },
-      ],
       decision: 'Integrate transport modes through a star-schema warehouse, compare regression models, and inspect the selected model with SHAP.',
       lesson: 'Model evaluation must be interpreted alongside data provenance: heuristic passenger counts and synthetic dates limit operational use.',
       description: 'A coursework pipeline comparing passenger-demand models across bus, rail, and air datasets.',
@@ -145,16 +125,11 @@ export const portfolio = {
       github: 'https://github.com/phanikumar122/Public-Transport-Demand-Prediction',
       live: 'https://public-transport-demand-prediction-nine.vercel.app/',
       visual: 'transport',
-      accent: 'blue',
     },
     {
       id: 'goodfind',
       title: 'GoodFind',
       role: 'I built reusable React components and handled client-side state for our team’s storefront.',
-      images: [
-        { src: goodfindStorefront, alt: 'GoodFind storefront with editorial headphones hero, catalog navigation, and collection actions', caption: 'GoodFind’s storefront home, shown with its demo catalog.' },
-        { src: goodfindProduct, alt: 'GoodFind product detail page with headphones image, color variants, quantity controls, and shopping bag action', caption: 'Product detail interface with variant and quantity controls, shown using demo catalog data.' },
-      ],
       decision: 'Separate cart, product, theme, and wishlist stores, persist client state locally, and lazy-load store and merchant routes.',
       lesson: 'Browser persistence can support a complete commerce demonstration while payments, subscriptions, and fulfillment remain simulated.',
       description: 'A commerce frontend demo with shopping, merchant, and onboarding workflows.',
@@ -168,7 +143,6 @@ export const portfolio = {
       github: 'https://github.com/phanikumar122/GoodFind',
       live: 'https://phanikumar122.github.io/GoodFind/',
       visual: 'goodfind',
-      accent: 'rose',
     },
     {
       id: 'docviewer',
@@ -186,7 +160,6 @@ export const portfolio = {
       stack: ['Angular', 'TypeScript', 'IndexedDB', 'PDF.js', 'pdf-lib', 'Tailwind CSS'],
       github: 'https://github.com/phanikumar122/docviewer',
       visual: 'docviewer',
-      accent: 'violet',
     },
     {
       id: 'rehabilitation',
@@ -204,7 +177,6 @@ export const portfolio = {
       stack: ['Flutter', 'Dart', 'Arduino Nano', 'Bluetooth Classic', 'Flex sensors', 'OLED'],
       github: 'https://github.com/phanikumar122/Smart-Hand-Rehabilitation',
       visual: 'rehabilitation',
-      accent: 'amber',
     },
     {
       id: 'syllabus-ai',
@@ -223,7 +195,6 @@ export const portfolio = {
       github: 'https://github.com/phanikumar122/Syllabus-AI',
       live: 'https://syllabus-ai-c35aa.web.app/',
       visual: 'syllabus',
-      accent: 'cyan',
     },
     {
       id: 'skilltern',
@@ -237,7 +208,6 @@ export const portfolio = {
       features: ['Student, company, and admin workflows', 'Skill, CGPA, degree, and study-year eligibility checks', 'Location and internship-type preference bonuses', 'Application tracking and company-side candidate views'],
       stack: ['Node.js', 'Express.js', 'MongoDB', 'JavaScript', 'JWT', 'MVC'],
       visual: 'skilltern',
-      accent: 'orange',
     },
   ] satisfies Project[],
   credentials: [

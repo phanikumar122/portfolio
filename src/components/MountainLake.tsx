@@ -15,6 +15,7 @@ export function MountainLake() {
 
   return (
     <figure className="mountain-lake">
+      <div className="lake-orbits" aria-hidden="true"><span /><span /><span /></div>
       <div className="lake-scene landscape">
         <div className="lake-light" style={{ left: `${50 + distance * 30}%` }} aria-hidden="true">
           <div className="lake-sun" style={{ top: `${8 + distance ** 2 * 9}%` }} />
