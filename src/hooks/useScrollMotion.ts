@@ -8,9 +8,23 @@ export function useScrollMotion(root: RefObject<HTMLDivElement>, enabled: boolea
     if (!element || !enabled) return
     let cancelled = false
     let cleanup: (() => void) | undefined
-    void import('../components/pageScrollMotion').then(({ mountPageScrollMotion }) => {
-      if (!cancelled) cleanup = mountPageScrollMotion(element)
-    }).catch(error => console.warn('Scroll motion unavailable; keeping the static layout.', error))
-    return () => { cancelled = true; cleanup?.() }
+    let idleId: number | undefined
+    let timeoutId: number | undefined
+    const loadMotion = () => {
+      void import('../components/pageScrollMotion').then(({ mountPageScrollMotion }) => {
+        if (!cancelled) cleanup = mountPageScrollMotion(element)
+      }).catch(error => console.warn('Scroll motion unavailable; keeping the static layout.', error))
+    }
+    if ('requestIdleCallback' in window) {
+      idleId = window.requestIdleCallback(loadMotion, { timeout: 1200 })
+    } else {
+      timeoutId = window.setTimeout(loadMotion, 250)
+    }
+    return () => {
+      cancelled = true
+      cleanup?.()
+      if (idleId !== undefined && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId)
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId)
+    }
   }, [root, enabled])
 }

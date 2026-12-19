@@ -1,6 +1,15 @@
 * { box-sizing: border-box; }
 html { scroll-padding-top: var(--nav-h); scroll-behavior: smooth; }
 body { margin: 0; font: 400 16px/1.55 var(--display); background: var(--bg); color: var(--text); }
+main > section:not(.studio-hero), .studio-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1200px;
+}
+#work { contain-intrinsic-size: auto 3000px; }
+#about { contain-intrinsic-size: auto 1900px; }
+#background { contain-intrinsic-size: auto 1700px; }
+#contact { contain-intrinsic-size: auto 760px; }
+.studio-footer { contain-intrinsic-size: auto 120px; }
 body.menu-is-open, body.dialog-is-open { overflow: hidden; }
 h1, h2, h3, h4, p, ul, figure, dl, dd { margin: 0; }
 ul { list-style: none; padding: 0; }

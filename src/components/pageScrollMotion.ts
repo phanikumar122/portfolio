@@ -17,6 +17,7 @@ export function mountPageScrollMotion(root: HTMLElement) {
     media.add({ motion: '(prefers-reduced-motion: no-preference)', desktop: '(min-width: 901px)', finePointer: '(hover: hover) and (pointer: fine)' }, context => {
       if (!context.conditions?.motion) return
       const removePointerMotion = mountCinematicMotion(root, !!context.conditions.desktop, !!context.conditions.finePointer)
+      let removeParallax = () => {}
       if (!introPlayed) {
         introPlayed = true
         const intro = gsap.timeline({ defaults: { ease: 'power3.out', clearProps: 'all' } })
@@ -48,10 +49,53 @@ export function mountPageScrollMotion(root: HTMLElement) {
       }
       const contours = root.querySelectorAll('.contour')
       if (contours.length) {
-        gsap.fromTo(contours, { yPercent: -12 }, {
-          yPercent: 12, rotation: 36, ease: 'none',
+        gsap.fromTo(contours, { yPercent: -6 }, {
+          yPercent: 6, rotation: 14, ease: 'none',
           scrollTrigger: { trigger: root, start: 'top top', end: 'max', scrub: .65 },
         })
+      }
+      const mountain = root.querySelector<HTMLElement>('.site-mountain')
+      if (mountain) {
+        gsap.fromTo(mountain, { yPercent: -1, scale: 1.005 }, {
+          yPercent: 3, scale: 1.035, ease: 'none',
+          scrollTrigger: { trigger: root, start: 'top top', end: 'max', scrub: 1 },
+        })
+        gsap.fromTo(mountain.querySelector('.hero-sun'), { yPercent: 2 }, {
+          yPercent: -8, ease: 'none',
+          scrollTrigger: { trigger: root, start: 'top top', end: 'max', scrub: 1 },
+        })
+      }
+      if (context.conditions.finePointer) {
+        const camera = root.querySelector<HTMLElement>('.site-mountain .hero-camera')
+        const westContour = root.querySelector<HTMLElement>('.contour-west')
+        const eastContour = root.querySelector<HTMLElement>('.contour-east')
+        const cameraX = camera && gsap.quickTo(camera, 'x', { duration: 1.2, ease: 'power3.out' })
+        const cameraY = camera && gsap.quickTo(camera, 'y', { duration: 1.2, ease: 'power3.out' })
+        const westX = westContour && gsap.quickTo(westContour, 'x', { duration: 1.6, ease: 'power3.out' })
+        const westY = westContour && gsap.quickTo(westContour, 'y', { duration: 1.6, ease: 'power3.out' })
+        const eastX = eastContour && gsap.quickTo(eastContour, 'x', { duration: 1.6, ease: 'power3.out' })
+        const eastY = eastContour && gsap.quickTo(eastContour, 'y', { duration: 1.6, ease: 'power3.out' })
+        const parallax = (event: PointerEvent) => {
+          if (event.pointerType !== 'mouse' || document.body.matches('.dialog-is-open, .menu-is-open')) return
+          const x = event.clientX / window.innerWidth - .5
+          const y = event.clientY / window.innerHeight - .5
+          cameraX?.(x * -7); cameraY?.(y * -5)
+          westX?.(x * 7); westY?.(y * 5)
+          eastX?.(x * -6); eastY?.(y * -4)
+        }
+        const resetParallax = () => {
+          cameraX?.(0); cameraY?.(0)
+          westX?.(0); westY?.(0)
+          eastX?.(0); eastY?.(0)
+        }
+        window.addEventListener('pointermove', parallax, { passive: true })
+        window.addEventListener('blur', resetParallax)
+        root.addEventListener('pointerleave', resetParallax)
+        removeParallax = () => {
+          window.removeEventListener('pointermove', parallax)
+          window.removeEventListener('blur', resetParallax)
+          root.removeEventListener('pointerleave', resetParallax)
+        }
       }
       // Pause decorative loops when their section leaves the viewport.
       root.querySelectorAll<HTMLElement>('.landscape').forEach(scene => {
@@ -71,7 +115,7 @@ export function mountPageScrollMotion(root: HTMLElement) {
         gsap.fromTo(heading, { y: 16 }, { y: -8, ease: 'none',
           scrollTrigger: { trigger: heading, start: 'top bottom', end: 'bottom top', scrub: .5 } })
       })
-      return removePointerMotion
+      return () => { removePointerMotion(); removeParallax() }
     }, root)
   }
   let observer: ResizeObserver | undefined

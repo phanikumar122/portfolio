@@ -13,7 +13,7 @@
   width: min(68vw, 940px);
   fill: none;
   stroke: var(--charcoal);
-  opacity: .12;
+  opacity: .065;
 }
 .contour-west { left: max(-34vw, -470px); top: 6%; }
 .contour-east { right: max(-34vw, -470px); bottom: 3%; }
@@ -106,7 +106,7 @@
   .hero-landscape .flock { width: 20%; left: 18%; top: auto; bottom: min(56vw, 302px); }
   .hero-landscape .mist { width: 100%; left: 9%; bottom: min(15vw, 68px); }
   .hero-landscape .mist-low { left: -20%; bottom: 1%; }
-  .contour { width: 100vw; opacity: .085; }
+  .contour { width: 100vw; opacity: .045; }
   .contour-west { left: -50%; }
   .contour-east { right: -50%; }
 }

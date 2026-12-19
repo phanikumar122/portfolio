@@ -21,7 +21,11 @@
     <meta name="twitter:image" content="https://phani-kumar.dev/og-card.png" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>Phani Kumar — Full-stack AI engineer</title>
-    <style>html, body { margin: 0; background: #f7f4eb; color: #191916; }</style>
+    <style>
+      html, body { margin: 0; background: #f7f4eb; color: #191916; }
+      .skip-link:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; white-space: nowrap; clip-path: inset(50%); }
+      .skip-link:focus { position: fixed; z-index: 2001; top: 10px; left: 10px; padding: 14px; background: #fffdf7; color: #191916; }
+    </style>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
