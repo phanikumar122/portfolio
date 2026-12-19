@@ -15,7 +15,7 @@ export function useScrollMotion(root: RefObject<HTMLDivElement>, enabled: boolea
         if (!cancelled) cleanup = mountPageScrollMotion(element)
       }).catch(error => console.warn('Scroll motion unavailable; keeping the static layout.', error))
     }
-    if ('requestIdleCallback' in window) {
+    if (typeof window.requestIdleCallback === 'function') {
       idleId = window.requestIdleCallback(loadMotion, { timeout: 1200 })
     } else {
       timeoutId = window.setTimeout(loadMotion, 250)
@@ -23,7 +23,7 @@ export function useScrollMotion(root: RefObject<HTMLDivElement>, enabled: boolea
     return () => {
       cancelled = true
       cleanup?.()
-      if (idleId !== undefined && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId)
+      if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleId)
       if (timeoutId !== undefined) window.clearTimeout(timeoutId)
     }
   }, [root, enabled])

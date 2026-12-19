@@ -128,18 +128,52 @@ function Documents() {
 function Glove() {
   return (
     <g transform="translate(292 140) rotate(-12) scale(.86)">
-      <path fill={ink} d="M-43 88Q-66 64-76 34L-99-9Q-104-23-94-27Q-83-32-73-16L-52 11
-        L-62-78C-64-100-39-102-36-81L-24-21L-26-108C-26-130 1-130 1-108L5-25
-        L13-98C16-119 41-115 39-94L32-13L48-63C54-82 78-73 72-53L57 13Q56 62 39 88V128H-43Z" />
+      <path fill={ink} d="M-53 22Q-61 9-76 5L-99-9Q-104-23-94-27Q-83-32-73-16L-52 11
+        Q-43 18-35 17L43 18Q53 18 57 13Q56 62 39 88V128H-43V88Q-62 67-53 22Z" />
+      <g className="glove-digits" stroke={paper} strokeWidth="2" strokeLinejoin="round">
+        <g transform="translate(-39 21)"><g className="glove-digit glove-digit--index">
+          <path fill={ink} d="M-10 1L-12-36Q-13-49 0-50Q13-49 12-36L10 1Z" />
+          <path d="M-11-35H11" fill="none" />
+          <g transform="translate(0 -36)"><g className="glove-digit-tip">
+            <path fill={ink} d="M-10 1L-11-43Q-12-56 0-57Q12-56 11-43L10 1Z" />
+            <path d="M-11-40H11" fill="none" />
+            <circle className="glove-sensor" cy="-48" r="4" />
+          </g></g>
+        </g></g>
+        <g transform="translate(-13 19)"><g className="glove-digit glove-digit--middle">
+          <path fill={ink} d="M-11 1L-13-48Q-14-61 0-62Q14-61 13-48L11 1Z" />
+          <path d="M-12-47H12" fill="none" />
+          <g transform="translate(0 -48)"><g className="glove-digit-tip">
+            <path fill={ink} d="M-10 1L-12-54Q-13-68 0-69Q13-68 12-54L10 1Z" />
+            <path d="M-11-51H11" fill="none" />
+            <circle className="glove-sensor" cy="-60" r="4" />
+          </g></g>
+        </g></g>
+        <g transform="translate(14 20)"><g className="glove-digit glove-digit--ring">
+          <path fill={ink} d="M-11 1L-13-44Q-14-57 0-58Q14-57 13-44L11 1Z" />
+          <path d="M-12-43H12" fill="none" />
+          <g transform="translate(0 -44)"><g className="glove-digit-tip">
+            <path fill={ink} d="M-10 1L-12-49Q-13-63 0-64Q13-63 12-49L10 1Z" />
+            <path d="M-11-46H11" fill="none" />
+            <circle className="glove-sensor" cy="-55" r="4" />
+          </g></g>
+        </g></g>
+        <g transform="translate(39 24)"><g className="glove-digit glove-digit--pinky">
+          <path fill={ink} d="M-9 1L-11-34Q-12-46 0-47Q12-46 11-34L9 1Z" />
+          <path d="M-10-33H10" fill="none" />
+          <g transform="translate(0 -34)"><g className="glove-digit-tip">
+            <path fill={ink} d="M-8 1L-10-34Q-11-46 0-47Q11-46 10-34L8 1Z" />
+            <path d="M-9-32H9" fill="none" />
+            <circle className="glove-sensor" cy="-39" r="4" />
+          </g></g>
+        </g></g>
+      </g>
       <g stroke={paper} strokeWidth="2" fill="none">
-        <path d="M-86-13L-55 36L-22 64V84M-49-78L-38 15L-12 45V84M-12-103L-8 10L0 31V84
-          M26-94L18 22L12 45V84M60-58L42 37L23 62V84" />
+        <path d="M-86-13L-55 36L-22 64V84" />
         <rect x="-48" y="82" width="92" height="32" rx="4" fill={ink} />
         <path d="M-38 91h30m-30 7h21m-21 7h30" />
-        <g className="print-detail" fill={red}>
-          {[[-86,-13],[-49,-78],[-12,-103],[26,-94],[60,-58],[25,98]].map(([x, y]) =>
-            <circle key={x} cx={x} cy={y} r="6" />)}
-        </g>
+        <circle cx="-86" cy="-13" r="6" fill={red} />
+        <circle cx="25" cy="98" r="6" fill={red} />
       </g>
       <path fill="none" d="M91-14q16 15 0 30m12-42q29 27 0 54m13-66q42 39 0 78" strokeWidth="4" />
     </g>

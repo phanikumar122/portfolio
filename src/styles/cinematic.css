@@ -67,7 +67,7 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  opacity: .4;
+  opacity: .16;
   transform-origin: center center;
   will-change: transform;
 }

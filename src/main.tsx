@@ -9,6 +9,7 @@ import './styles/portfolio.css'
 import './styles/landscape.css'
 import './styles/overlays.css'
 import './styles/cinematic.css'
+import './styles/liquid-glass.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

@@ -249,6 +249,7 @@ article:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 #project-transport, #project-docviewer { --print-tint: #b3c9d6; }
 #project-goodfind, #project-skilltern { --print-tint: #e9b394; }
 #project-rehabilitation { --print-tint: #edcf8e; }
+.glove-sensor { fill: var(--vermilion); stroke: var(--ivory); stroke-width: 2px; }
 .project-print::after { opacity: .105; }
 .project-print::before {
   content: '';
@@ -349,7 +350,54 @@ article:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
   [data-motion=on] #project-transport .project-print:is(:hover,:focus-visible) .wheel-hub { animation: wheel-turn 1.6s linear infinite; transform-box: fill-box; transform-origin: center; }
   [data-motion=on] #project-goodfind .project-print:is(:hover,:focus-visible) .print-detail { animation: tag-swing 1.8s ease-in-out infinite; }
   [data-motion=on] #project-docviewer .project-print:is(:hover,:focus-visible) .print-detail { transform: translate(-32px, -20px); }
-  [data-motion=on] #project-rehabilitation .project-print:is(:hover,:focus-visible) .print-detail { fill: var(--ivory); }
+  [data-motion=on] #project-rehabilitation .project-print:is(:hover,:focus-visible) .glove-digit {
+    animation: glove-flex 3.2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transform-style: preserve-3d;
+    animation-delay: var(--finger-delay, 0s);
+  }
+  [data-motion=on] #project-rehabilitation .project-print:is(:hover,:focus-visible) .glove-digit-tip {
+    animation: glove-tip-flex 3.2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transform-style: preserve-3d;
+    animation-delay: calc(var(--finger-delay, 0s) + 90ms);
+  }
+  [data-motion=on] #project-rehabilitation .project-print:is(:hover,:focus-visible) .glove-sensor {
+    animation: glove-sense 3.2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation-delay: var(--finger-delay, 0s);
+  }
+  [data-motion=on] #project-rehabilitation .project-print:is(:hover,:focus-visible) .glove-digit--index {
+    --finger-curl: .88;
+    --finger-half: .94;
+    --tip-curl: .76;
+    --tip-half: .88;
+    --finger-delay: 0s;
+  }
+  [data-motion=on] #project-rehabilitation .project-print:is(:hover,:focus-visible) .glove-digit--middle {
+    --finger-curl: .86;
+    --finger-half: .93;
+    --tip-curl: .73;
+    --tip-half: .87;
+    --finger-delay: 35ms;
+  }
+  [data-motion=on] #project-rehabilitation .project-print:is(:hover,:focus-visible) .glove-digit--ring {
+    --finger-curl: .84;
+    --finger-half: .92;
+    --tip-curl: .71;
+    --tip-half: .85;
+    --finger-delay: 70ms;
+  }
+  [data-motion=on] #project-rehabilitation .project-print:is(:hover,:focus-visible) .glove-digit--pinky {
+    --finger-curl: .82;
+    --finger-half: .91;
+    --tip-curl: .69;
+    --tip-half: .83;
+    --finger-delay: 105ms;
+  }
   [data-motion=on] #project-syllabus-ai .project-print:is(:hover,:focus-visible) .print-detail { transform: translateY(-11px); }
   [data-motion=on] #project-skilltern .project-print:is(:hover,:focus-visible) .print-detail { transform: translate(120px, -70px); }
 }
@@ -361,6 +409,22 @@ article:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 @keyframes tag-swing {
   0%, 100% { transform: rotate(-6deg); }
   50% { transform: rotate(10deg); }
+}
+@keyframes glove-flex {
+  0%, 12%, 100% { transform: scaleY(1); }
+  31% { transform: scaleY(var(--finger-half)); }
+  51%, 66% { transform: scaleY(var(--finger-curl)); }
+  88% { transform: scaleY(1); }
+}
+@keyframes glove-tip-flex {
+  0%, 17%, 100% { transform: scaleY(1); }
+  37% { transform: scaleY(var(--tip-half)); }
+  57%, 70% { transform: scaleY(var(--tip-curl)); }
+  91% { transform: scaleY(1); }
+}
+@keyframes glove-sense {
+  0%, 22%, 100% { opacity: .72; transform: scale(.88); }
+  57%, 70% { opacity: 1; transform: scale(1.14); }
 }
 
 /* Profile and background */
