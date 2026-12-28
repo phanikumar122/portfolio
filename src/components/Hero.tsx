@@ -2,11 +2,11 @@ import { ArrowDown, Github, Linkedin, Mail } from 'lucide-react'
 import { portfolio } from '../data/portfolio'
 import { LandingMountain } from './LandingMountain'
 
-export function Hero({ renderLandscape = true }: { renderLandscape?: boolean }) {
+export function Hero() {
   const { shortName, role, github, linkedin, email } = portfolio.person
   return (
     <section className="studio-hero" id="top" aria-labelledby="hero-title">
-      {renderLandscape ? <LandingMountain className="hero-landscape" /> : <div className="hero-landscape" aria-hidden="true" />}
+      <LandingMountain />
       <div className="hero-intro section-shell">
         <p className="hero-role">{role}</p>
         <h1 id="hero-title">{shortName.split(' ').map((word, index) => <span className="hero-word-clip" key={word}><span className="hero-word" data-text={word}>{word}</span>{index === 0 ? ' ' : null}</span>)}</h1>
@@ -22,7 +22,6 @@ export function Hero({ renderLandscape = true }: { renderLandscape?: boolean }) 
           </div>
         </div>
       </div>
-      <div className="hero-scene-note section-shell" aria-hidden="true"><span>01 / A place to begin</span><span className="scroll-cue">Scroll to explore <span /></span></div>
     </section>
   )
 }

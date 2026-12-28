@@ -12,15 +12,12 @@ const proof: Record<string, { id: string; label: string }> = {
 export function Toolkit() {
   return <div className="capabilities" id="expertise">
     <div className="capabilities-heading">
-      <div><p className="section-eyebrow">Tools of the trade</p><h3>Toolkit</h3></div>
-      <p>From the first interface<br />to the systems behind it.</p>
+      <h3>Toolkit</h3>
     </div>
     <div className="capability-grid">
       {portfolio.skills.map(group => <div className="capability" key={group.title}>
         <div className="capability-intro">
-          <span className="capability-index" aria-hidden="true">{group.index} /</span>
           <h4>{group.title === 'Agentic AI' ? 'Applied AI' : group.title}</h4>
-          <p>{group.description}</p>
           <a href={'#project-' + proof[group.title].id}>{proof[group.title].label} <ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
         <ul aria-label={group.title + ' technologies'}>

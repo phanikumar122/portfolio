@@ -1,17 +1,17 @@
 :root {
   color-scheme: light;
-  --ivory: #f7f4eb;
-  --charcoal: #191916;
+  --ivory: #f8fbfa;
+  --charcoal: #11282c;
   --vermilion: #f5441e;
   --bg: var(--ivory);
-  --bg-alt: #ebe8de;
-  --surface: #fffdf7;
-  --surface-hover: #e3e0d7;
+  --bg-alt: #eef6f5;
+  --surface: #fff;
+  --surface-hover: #e1f1ef;
   --dialog-bg: var(--ivory);
   --text: var(--charcoal);
-  --muted: #565650;
-  --line: #c7c5bb;
-  --line-strong: #888880;
+  --muted: #425b60;
+  --line: #ccdcd9;
+  --line-strong: #708781;
   --accent: #b52c0f;
   --focus: var(--accent);
   --error: #ffab99;
@@ -22,10 +22,15 @@
   --gutter: clamp(22px, 6.25vw, 112px);
   --shell: min(1440px, calc(100% - 2 * var(--gutter)));
   --nav-h: clamp(76px, 6.4vw, 96px);
-  --section-gap: clamp(56px, 6vw, 96px);
+  --section-gap: clamp(36px, 4vw, 68px);
   --radius: 999px;
-  --radius-sm: 5px;
-  --radius-lg: 14px;
+  --radius-sm: 8px;
+  --radius-lg: 8px;
+  --shadow-sm: 0 2px 8px rgb(25 25 22 / 6%);
+  --shadow-card: 0 12px 28px -18px rgb(25 25 22 / 24%);
+  --shadow-card-hover: 0 16px 32px -18px rgb(25 25 22 / 32%);
+  --shadow-dialog: 0 28px 80px rgb(0 0 0 / 28%);
+  --ui-duration: 180ms;
   --ease: cubic-bezier(.22, 1, .36, 1);
 }
 

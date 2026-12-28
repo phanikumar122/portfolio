@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, ExternalLink } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ExternalLink, Github } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import type { Project } from '../data/portfolio'
 import { portfolio } from '../data/portfolio'
@@ -79,8 +79,8 @@ export function ProjectShowcase() {
       <button type="button" onPointerEnter={() => { void loadProjectDialog() }} onFocus={() => { void loadProjectDialog() }} onClick={() => setSelected(project)} aria-haspopup="dialog">
         Read case study<span className="sr-only"> for {project.title}</span> <ArrowRight size={16} aria-hidden="true" />
       </button>
-      {project.live && <a href={project.live} target="_blank" rel="noreferrer">Live demo<span className="sr-only"> for {project.title}</span> <ExternalLink size={15} aria-hidden="true" /></a>}
-      {project.github && <a href={project.github} target="_blank" rel="noreferrer">Source code<span className="sr-only"> for {project.title}</span></a>}
+      {project.live && <a href={project.live} target="_blank" rel="noreferrer" title="Live demo" aria-label={'Live demo for ' + project.title}><span>Live demo</span><ExternalLink size={17} aria-hidden="true" /></a>}
+      {project.github && <a href={project.github} target="_blank" rel="noreferrer" title="Source code" aria-label={'Source code for ' + project.title}><span>Source code</span><Github size={18} aria-hidden="true" /></a>}
     </div>
   )
 
@@ -110,6 +110,7 @@ export function ProjectShowcase() {
             </header>
             <ProjectPreview project={project} onOpen={() => setSelected(project)} />
             <div className="featured-project-details">
+              <p className="project-summary">{project.description}</p>
               <dl className="project-facts">
                 <div><dt>Problem</dt><dd>{project.problem}</dd></div>
                 <div><dt>My role</dt><dd>{project.role}</dd></div>
@@ -131,7 +132,7 @@ export function ProjectShowcase() {
               <article key={project.id} id={'project-' + project.id} tabIndex={-1} className="directory-project" aria-labelledby={'project-title-' + project.id}>
                 <ProjectPreview project={project} onOpen={() => setSelected(project)} />
                 <div className="directory-project-copy">
-                  <p className="project-meta">{categories[project.id]} <span>{project.role}</span></p>
+                  <p className="project-meta">{categories[project.id]}</p>
                   <h4 id={'project-title-' + project.id}>{project.title}</h4>
                   <p>{project.description}</p>
                   <p className="project-caveat">{projectStatus[project.id]}</p>

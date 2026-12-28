@@ -13,15 +13,45 @@
   width: min(68vw, 940px);
   fill: none;
   stroke: var(--charcoal);
-  opacity: .065;
+  opacity: .026;
 }
 .contour-west { left: max(-34vw, -470px); top: 6%; }
 .contour-east { right: max(-34vw, -470px); bottom: 3%; }
 .studio-hero { background: var(--bg); }
-.studio-about { background: color-mix(in srgb, var(--bg-alt) 65%, transparent); }
 .studio-nav-actions { gap: 12px; }
 .motion-toggle svg { fill: currentColor; }
-.hero-landscape { pointer-events: none; }
+.hero-landscape {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: linear-gradient(100deg, transparent 32%, black 58%);
+}
+.hero-terrain, .hero-terrain img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-sun {
+  position: absolute;
+  width: min(24%, 384px);
+  right: 11%;
+  top: 8%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(#ff9160, var(--vermilion) 78%);
+}
+/* The two crops have different waterlines. Only refracted light moves. */
+.water-light {
+  position: absolute;
+  inset: 78% 0 0 36%;
+  background: radial-gradient(ellipse 54px 1.5px at 40% 15%, #fff, transparent),
+    radial-gradient(ellipse 86px 1px at 60% 65%, #fff, transparent),
+    radial-gradient(ellipse 28px 1px at 16% 43%, #fff, transparent);
+  background-size: 248px 48px;
+  mask-image: linear-gradient(90deg, transparent, black 38%);
+}
+@media (min-width: 701px) and (max-width: 980px) {
+  .hero-landscape { mask-image: linear-gradient(100deg, transparent 47%, black 63%); }
+  .hero-sun { width: 28%; right: 8%; top: 11%; }
+}
 .flock, .mist { position: absolute; }
 .hero-landscape .flock { width: min(10vw, 170px); left: calc(50% + min(3vw, 51px)); top: 8%; }
 .mist {
@@ -30,8 +60,7 @@
   background: url('../assets/mist.webp') center / contain no-repeat;
   opacity: .64;
 }
-.hero-landscape .mist { left: 48%; bottom: min(9vw, 153px); }
-.hero-landscape .mist-low { left: 33%; bottom: min(2vw, 34px); opacity: .42; }
+.hero-landscape .mist { left: 48%; bottom: 36%; opacity: .15; }
 
 .mountain-lake { width: min(100%, 420px); justify-self: center; }
 .lake-scene {
@@ -40,20 +69,14 @@
   isolation: isolate;
   border-radius: 50%;
   background: var(--ivory);
+  box-shadow: var(--shadow-card);
   aspect-ratio: 1;
 }
-.lake-scene img, .lake-scene input, .lake-scene::after {
+.lake-scene img, .lake-scene input {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-.lake-scene::after {
-  content: '';
-  pointer-events: none;
-  background: url('../assets/paper.webp');
-  mix-blend-mode: multiply;
-  opacity: .1;
 }
 .lake-light { position: absolute; height: 100%; width: 100%; transform: translateX(-50%); }
 .lake-sun {
@@ -62,7 +85,8 @@
   width: 30%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--vermilion);
+  background: radial-gradient(circle at 38% 32%, #f77949, var(--vermilion) 65%, #df4828);
+  box-shadow: 0 0 24px rgb(245 68 30 / 10%);
 }
 .lake-reflection {
   position: absolute;
@@ -101,17 +125,20 @@
   .studio-nav-actions { gap: 4px; }
 }
 @media (max-width: 700px) {
-  .studio-nav-actions { gap: 0; }
-  .mountain-lake { width: min(90%, 330px); }
-  .hero-landscape .flock { width: 20%; left: 18%; top: auto; bottom: min(56vw, 302px); }
-  .hero-landscape .mist { width: 100%; left: 9%; bottom: min(15vw, 68px); }
-  .hero-landscape .mist-low { left: -20%; bottom: 1%; }
-  .contour { width: 100vw; opacity: .045; }
+  .studio-nav-actions { gap: 8px; }
+  .mountain-lake { width: min(78%, 270px); }
+  .hero-landscape { position: relative; order: 1; width: 100%; height: min(81vw, 432px); mask-image: none; }
+  .hero-sun { width: 39%; top: 6%; right: 19%; }
+  .hero-landscape .flock { width: 18%; left: 12%; top: 19%; }
+  .hero-landscape .mist { width: 100%; left: 9%; bottom: 36%; }
+  .water-light { inset: 77% 0 0; mask-image: none; }
+  .contour { display: none; }
   .contour-west { left: -50%; }
   .contour-east { right: -50%; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .water-light { animation: shimmer 4s ease-in-out infinite alternate; }
   .flock { animation: glide 11s ease-in-out infinite alternate; }
   .flock path { animation: wingbeat 2s infinite; fill: var(--charcoal); }
   .mist { animation: drift 14s ease-in-out infinite alternate; }
@@ -122,6 +149,10 @@
   .lake-reflection path:nth-child(3n) { animation-duration: 1.3s; }
   .landscape:not(.in-view) *, [data-motion=off] .landscape *,
   body:is(.dialog-is-open, .menu-is-open) .landscape * { animation-play-state: paused; }
+}
+@keyframes shimmer {
+  from { transform: translateX(-4%) scaleY(.95); opacity: .35; }
+  to { transform: translateX(3%) scaleY(1.06); opacity: .9; }
 }
 
 @keyframes glide {

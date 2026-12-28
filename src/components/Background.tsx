@@ -40,15 +40,14 @@ export function Background() {
           </ul>
         </div>
         <div className="background-awards" id="achievements">
-          <div className="awards-heading"><div><p className="section-eyebrow">Recognition</p><h3>Awards</h3></div><p>A little recognition.<br />A lot of building.</p></div>
+          <div className="awards-heading"><h3>Awards</h3></div>
           <div className="awards-list">
           {[...portfolio.achievements].sort((a, b) => a.mark.localeCompare(b.mark)).map(award => (
             <div className="award-entry" key={award.url} data-place={award.mark}>
               <div className="award-art"><AwardSeal first={award.mark === '01'} /></div>
               <div className="award-copy"><p className="award-category">{award.mark === '01' ? 'Hackathon' : 'Innovation'}</p><h4>{award.title}</h4><p>{award.subtitle}</p>
-                <a href={award.url} target="_blank" rel="noreferrer" aria-label={award.subtitle + ' certificate'}>View certificate <ArrowUpRight size={17} aria-hidden="true" /></a>
+                <a href={award.url} target="_blank" rel="noreferrer" aria-label={'View certificate for ' + award.subtitle}>View certificate <ArrowUpRight size={17} aria-hidden="true" /></a>
               </div>
-              <span className="award-edition" aria-hidden="true">{award.mark} / Recognition</span>
             </div>
           ))}
           </div>

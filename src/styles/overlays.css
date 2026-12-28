@@ -1,7 +1,8 @@
 .studio-project-backdrop, .dialog-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: color-mix(in srgb, var(--charcoal) 72%, transparent); }
-.studio-project-dialog, .resume-dialog { width: min(1120px, 100%); max-height: calc(100dvh - 48px); overflow: auto; overscroll-behavior: contain; background: var(--dialog-bg); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); }
+.studio-project-dialog, .resume-dialog { width: min(1120px, 100%); max-height: calc(100dvh - 48px); overflow: auto; overscroll-behavior: contain; background: var(--dialog-bg); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-dialog); }
 .studio-project-dialog-top, .resume-modal-topline { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; background: var(--surface); border-bottom: 1px solid var(--line); }
-.studio-project-dialog-top h2 { margin: 0; font: 400 clamp(22px, 2.5vw, 38px)/1.16 var(--poster); text-transform: uppercase; }
+.studio-project-dialog-top h2 { margin: 0; font: 400 32px/1.16 var(--poster); text-transform: uppercase; }
+@media (max-width: 900px) { .studio-project-dialog-top h2 { font-size: 22px; } }
 .studio-project-dialog-grid { display: grid; grid-template-columns: 1.05fr 1fr; }
 .studio-project-dialog-visual { padding: 28px; background: var(--bg-alt); border-right: 1px solid var(--line); min-width: 0; }
 .studio-project-dialog-copy { padding: 32px; min-width: 0; }
@@ -24,7 +25,7 @@
 .resume-action-btn { min-height: 44px; padding: 8px 13px; font-size: 14px; }
 .resume-modal-content { height: min(68dvh, 760px); }
 .resume-iframe { border: 0; width: 100%; height: 100%; background: var(--ivory); }
-.resume-modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 24px; border-top: 1px solid var(--line); }
+.resume-modal-footer { background: var(--surface); display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 24px; border-top: 1px solid var(--line); }
 .resume-modal-footer p { font-size: 14px; color: var(--muted); margin: 0; max-width: 600px; }
 .resume-modal-footer button { flex-shrink: 0; }
 @media (max-width: 900px) {

@@ -78,7 +78,7 @@ export function SiteNav({ children }: { children?: ReactNode }) {
     <header className="studio-nav">
       <span className="scroll-progress" aria-hidden="true" />
       <div className="studio-nav-inner">
-        <a className="studio-brand" href="#top" aria-label="Phani Kumar home">
+        <a className="studio-brand" href="#top" aria-label="PK, Phani Kumar home">
           <span className="studio-brand-symbol" aria-hidden="true">PK</span>
         </a>
 
@@ -109,7 +109,7 @@ export function SiteNav({ children }: { children?: ReactNode }) {
               onClick={() => setResumeOpen(true)}
               aria-label="View Resume"
             >
-              Résumé <ArrowUpRight size={18} aria-hidden="true" />
+              Resume <ArrowUpRight size={18} aria-hidden="true" />
             </button>
           )}
 
