@@ -102,7 +102,7 @@ export function ProjectShowcase() {
           <p className="sr-only" role="status">{projects.length} {projects.length === 1 ? 'project' : 'projects'}</p>
         </div>
       </div>
-      <ProjectNavigator key={filter} projects={[...featured, ...more]} />
+      <ProjectNavigator projects={[...featured, ...more]} />
       <div className="featured-projects">
         {featured.map(project => (
           <article key={project.id} id={'project-' + project.id} tabIndex={-1} className="featured-project" aria-labelledby={'project-title-' + project.id}>

@@ -4,8 +4,10 @@ import type { Project } from '../data/portfolio'
 
 export function ProjectNavigator({ projects }: { projects: Project[] }) {
   const rail = useRef<HTMLDivElement>(null)
-  const [current, setCurrent] = useState(0)
+  const [selection, setCurrent] = useState(0)
   const last = projects.length - 1
+  const current = Math.min(selection, last)
+  const list = projects.map(project => project.id).join(',')
 
   useEffect(() => {
     const bar = rail.current
@@ -13,6 +15,8 @@ export function ProjectNavigator({ projects }: { projects: Project[] }) {
     if (!bar || !section) return
     const cards = Array.from(section.querySelectorAll('article'))
     const previews = cards.map(card => card.querySelector<HTMLElement>('.project-print')!)
+    setCurrent(0)
+    bar.style.setProperty('--progress', '0')
     let frame = 0
     const update = () => {
       frame = 0
@@ -28,8 +32,10 @@ export function ProjectNavigator({ projects }: { projects: Project[] }) {
       if (next === 0) position = 0
       if (next > 0) position = Math.max(0, next - starts[next] / (starts[next] - starts[next - 1]))
       setCurrent(Math.round(position))
-      bar.style.setProperty('--progress', `${last ? position / last : 0}`)
+      const progress = `${last ? position / last : 0}`
+      if (bar.style.getPropertyValue('--progress') !== progress) bar.style.setProperty('--progress', progress)
       images.forEach((image, index) => {
+        if (image.bottom < 0 || image.top > window.innerHeight) return
         const progress = (window.innerHeight - image.top) / (height + image.height)
         previews[index].style.setProperty('--pass', String(Math.max(0, Math.min(1, progress))))
       })
@@ -48,7 +54,7 @@ export function ProjectNavigator({ projects }: { projects: Project[] }) {
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
     }
-  }, [last])
+  }, [last, list])
 
   const jump = (index: number, dragging = false) => {
     const project = projects[index]
@@ -64,6 +70,7 @@ export function ProjectNavigator({ projects }: { projects: Project[] }) {
       </span>
       <span className="project-current" title={projects[current].title}>{projects[current].title}</span>
       <div className="project-track">
+        <canvas className="alpine-view" aria-hidden="true" />
         <div className="project-stops" aria-hidden="true">
           {projects.map(project => <span key={project.id} />)}
         </div>

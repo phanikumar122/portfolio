@@ -9,12 +9,17 @@ const rings = Array.from({ length: 26 }, (_, i) => (
 
 export function ScrollBackdrop() {
   return (
-    <div className="site-background" aria-hidden="true">
-      {['west', 'east'].map(side => (
-        <svg key={side} className={`contour contour-${side}`} viewBox="-440 -440 880 880" focusable="false">
-          {rings}
-        </svg>
-      ))}
-    </div>
+    <>
+      <div className="journey-backdrop" aria-hidden="true">
+        <canvas className="journey-canvas" />
+      </div>
+      <div className="site-background" aria-hidden="true">
+        {['west', 'east'].map(side => (
+          <svg key={side} className={`contour contour-${side}`} viewBox="-440 -440 880 880" focusable="false">
+            {rings}
+          </svg>
+        ))}
+      </div>
+    </>
   )
 }

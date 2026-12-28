@@ -1,89 +1,79 @@
 import { gsap } from 'gsap'
 
-/** Called inside the page's matchMedia context; its parent owns every tween. */
+/** Scroll-linked depth for the work, profile and contact sections. The hero keeps its existing motion. */
 export function mountCinematicMotion(root: HTMLElement, desktop: boolean, finePointer: boolean) {
-  const hero = root.querySelector<HTMLElement>('.studio-hero')
   const listen: Array<() => void> = []
-  if (hero) {
-    const scene = gsap.timeline({ scrollTrigger: {
-      trigger: hero, start: 'top top', end: 'bottom top', scrub: .9,
-    } })
-    scene.to(hero.querySelector('.hero-terrain'), { y: desktop ? 105 : 38, scale: 1.09, ease: 'none' }, 0)
-      .to(hero.querySelector('.hero-sun'), { y: desktop ? -85 : -24, scale: .9, ease: 'none' }, 0)
-      .to(hero.querySelector('.flock-depth'), { x: desktop ? 90 : 25, y: -65, ease: 'none' }, 0)
-      .to(hero.querySelector('.hero-foreground'), { y: -45, scale: 1.12, ease: 'none' }, 0)
-      .to(hero.querySelector('.hero-intro'), { y: desktop ? -62 : -20, rotationX: desktop ? 5 : 0, ease: 'none' }, 0)
-  }
-
-  root.querySelectorAll<HTMLElement>('.section-heading-row h2, .capabilities-heading h3, .background-heading h2, .awards-heading h3').forEach(heading => {
-    gsap.fromTo(heading, { y: 30, rotationX: -28, autoAlpha: .45 }, {
-      y: 0, rotationX: 0, autoAlpha: 1, duration: 1.1, ease: 'power3.out', clearProps: 'all',
-      scrollTrigger: { trigger: heading, start: 'clamp(top 94%)', once: true },
-    })
-  })
-
-  root.querySelectorAll<HTMLElement>('.project-print').forEach((cover, index) => {
-    gsap.fromTo(cover, {
-      y: desktop ? 48 : 24, rotationY: desktop ? (index % 2 ? 9 : -9) : 0,
-      rotationX: desktop ? 6 : 0, scale: .94,
-    }, {
-      y: 0, rotationY: 0, rotationX: 0, scale: 1, ease: 'none',
-      scrollTrigger: { trigger: cover.closest('article'), start: 'clamp(top 95%)', end: 'top 34%', scrub: .7 },
-    })
-  })
-
-  const lake = root.querySelector('.mountain-lake')
-  if (lake) {
-    gsap.fromTo(lake.querySelector('.lake-scene'), { rotationY: desktop ? -18 : -5, rotationX: 7, scale: .88 }, {
-      rotationY: 6, rotationX: -3, scale: 1, ease: 'none',
-      scrollTrigger: { trigger: lake, start: 'top bottom', end: 'bottom top', scrub: 1 },
-    })
-    gsap.fromTo(lake.querySelector('.lake-orbits'), { rotation: -22 }, {
-      rotation: 35, ease: 'none', scrollTrigger: { trigger: lake, start: 'top bottom', end: 'bottom top', scrub: 1 },
+  const scrub = desktop ? .65 : .45
+  const reveal = (target: Element | null, trigger: Element | null, start = 'top 92%', end = 'top 48%') => {
+    if (!target || !trigger) return
+    gsap.fromTo(target, { y: desktop ? 42 : 24, rotationX: desktop ? 7 : 0, autoAlpha: .18 }, {
+      y: 0, rotationX: 0, autoAlpha: 1, ease: 'none',
+      scrollTrigger: { trigger, start, end, scrub },
     })
   }
 
-  root.querySelectorAll<HTMLElement>('.capability').forEach(group => {
-    gsap.fromTo(group.querySelectorAll('.technology-item'), { y: 30, rotationX: -32, autoAlpha: .35 }, {
-      y: 0, rotationX: 0, autoAlpha: 1, stagger: .065, duration: .8, ease: 'power3.out', clearProps: 'all',
-      scrollTrigger: { trigger: group, start: 'clamp(top 88%)', once: true },
+  const work = root.querySelector<HTMLElement>('#work')
+  if (work) {
+    reveal(work.querySelector('.section-heading-row'), work, 'top 100%', 'top 84%')
+    root.querySelectorAll<HTMLElement>('#work .featured-project, #work .directory-project').forEach((article, index) => {
+      const cover = article.querySelector('.project-print')
+      const copy = article.querySelector('.featured-project-heading, .directory-project-copy')
+      const details = article.querySelector('.featured-project-details, .studio-project-actions')
+      reveal(cover, article, 'top 94%', 'top 48%')
+      reveal(copy, article, 'top 91%', 'top 45%')
+      reveal(details, article, 'top 86%', 'top 40%')
+      if (cover) gsap.fromTo(cover, { rotationY: desktop ? (index % 2 ? 8 : -8) : 0, scale: .96 }, {
+        rotationY: 0, scale: 1, ease: 'none',
+        scrollTrigger: { trigger: article, start: 'top 94%', end: 'top 42%', scrub },
+      })
     })
-  })
+  }
 
-  root.querySelectorAll<HTMLElement>('.award-entry').forEach((award, index) => {
-    gsap.fromTo(award, { y: 42, rotationY: desktop ? (index ? -10 : 10) : 0, rotationX: 7, autoAlpha: .45 }, {
-      y: 0, rotationY: 0, rotationX: 0, autoAlpha: 1, duration: 1.1, ease: 'power3.out', clearProps: 'all',
-      scrollTrigger: { trigger: award, start: 'clamp(top 94%)', once: true },
+  const about = root.querySelector<HTMLElement>('#about')
+  if (about) {
+    reveal(about.querySelector('.about-copy'), about, 'top 88%', 'top 44%')
+    reveal(about.querySelector('.mountain-lake'), about, 'top 90%', 'top 38%')
+    root.querySelectorAll<HTMLElement>('#about .capabilities-heading, #about .capability').forEach((item, index) => {
+      reveal(item, item, 'top 94%', 'top 48%')
+      if (index > 0) gsap.fromTo(item.querySelectorAll('.technology-item'), { y: 18, autoAlpha: .25 }, {
+        y: 0, autoAlpha: 1, stagger: .035, ease: 'none',
+        scrollTrigger: { trigger: item, start: 'top 88%', end: 'top 48%', scrub },
+      })
     })
-  })
+  }
 
-  const contact = root.querySelector('.studio-contact')
+  const background = root.querySelector<HTMLElement>('#background')
+  if (background) {
+    reveal(background.querySelector('.background-heading'), background, 'top 88%', 'top 44%')
+    root.querySelectorAll<HTMLElement>('#background .background-education, #background .background-credentials, #background .award-entry').forEach(item => {
+      reveal(item, item, 'top 94%', 'top 46%')
+    })
+    root.querySelectorAll<HTMLElement>('#background .award-seal').forEach(seal => {
+      gsap.fromTo(seal, { rotation: -12, scale: .82 }, {
+        rotation: 0, scale: 1, ease: 'none',
+        scrollTrigger: { trigger: seal, start: 'top 92%', end: 'top 48%', scrub },
+      })
+    })
+  }
+
+  const contact = root.querySelector<HTMLElement>('#contact')
   if (contact) {
-    gsap.fromTo(contact.querySelector('.closing-sun'), { yPercent: 80, scale: .8 }, {
-      yPercent: -10, scale: 1, ease: 'none',
-      scrollTrigger: { trigger: contact, start: 'top bottom', end: 'clamp(top 14%)', scrub: .8 },
-    })
-    gsap.fromTo(contact.querySelector('.closing-terrain'), { y: 75, scale: 1.08 }, {
-      y: 0, scale: 1, ease: 'none',
-      scrollTrigger: { trigger: contact, start: 'top bottom', end: 'clamp(top 14%)', scrub: .8 },
-    })
-    gsap.fromTo(contact.querySelector('h2'), { y: 35, rotationX: -35, autoAlpha: .4 }, {
-      y: 0, rotationX: 0, autoAlpha: 1, ease: 'power3.out', duration: 1.2, clearProps: 'all',
-      scrollTrigger: { trigger: contact, start: 'clamp(top 85%)', once: true },
-    })
+    reveal(contact.querySelector('.studio-contact-intro'), contact, 'top 88%', 'top 42%')
+    reveal(contact.querySelector('.studio-contact-form-wrap'), contact, 'top 94%', 'top 48%')
   }
 
-  // Reuse a pair of tweens for each pointer target instead of making one per event.
   if (finePointer && desktop) {
-    const tilt = (surface: HTMLElement, layer: Element, amount: number) => {
-      const xTo = gsap.quickTo(layer, 'rotationX', { duration: .8, ease: 'power3.out' })
-      const yTo = gsap.quickTo(layer, 'rotationY', { duration: .8, ease: 'power3.out' })
+    root.querySelectorAll<HTMLElement>('#work .project-print, #background .award-entry, #about .mountain-lake').forEach(surface => {
+      const layer = surface.querySelector('.project-depth, .award-art, .lake-scene')
+      if (!layer) return
+      const xTo = gsap.quickTo(layer, 'rotationX', { duration: .7, ease: 'power3.out' })
+      const yTo = gsap.quickTo(layer, 'rotationY', { duration: .7, ease: 'power3.out' })
       let box: DOMRect | undefined
       const enter = () => { box = surface.getBoundingClientRect() }
       const move = (event: PointerEvent) => {
         if (!box || event.pointerType !== 'mouse' || document.body.matches('.dialog-is-open, .menu-is-open')) return
-        xTo(((event.clientY - box.top) / box.height - .5) * -amount)
-        yTo(((event.clientX - box.left) / box.width - .5) * amount)
+        xTo(((event.clientY - box.top) / box.height - .5) * -5)
+        yTo(((event.clientX - box.left) / box.width - .5) * 7)
       }
       const reset = () => { xTo(0); yTo(0); box = undefined }
       surface.addEventListener('pointerenter', enter)
@@ -96,18 +86,6 @@ export function mountCinematicMotion(root: HTMLElement, desktop: boolean, finePo
         surface.removeEventListener('pointerleave', reset)
         surface.removeEventListener('blur', reset)
       })
-    }
-    if (hero) {
-      const camera = hero.querySelector('.hero-camera')
-      if (camera) tilt(hero, camera, 4)
-    }
-    root.querySelectorAll<HTMLElement>('.project-print').forEach(surface => {
-      const layer = surface.querySelector('.project-depth')
-      if (layer) tilt(surface, layer, 11)
-    })
-    root.querySelectorAll<HTMLElement>('.award-entry').forEach(surface => {
-      const layer = surface.querySelector('.award-art')
-      if (layer) tilt(surface, layer, 13)
     })
   }
   return () => listen.forEach(remove => remove())

@@ -1,43 +1,29 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { mountCinematicMotion } from './cinematicMotion'
 
 gsap.registerPlugin(ScrollTrigger)
 
 function mountLandscapes(root: HTMLElement) {
   const hero = root.querySelector<HTMLElement>('.studio-hero')
-  if (hero) {
-    const header = root.querySelector('header')
-    // A direct scrub keeps refraction and ripples reversible, with no inertia after scroll.
-    const opening = gsap.timeline({
+  const heroLandscape = root.querySelector<HTMLElement>('.hero-landscape')
+  const journey = root.querySelector<HTMLElement>('.journey-backdrop')
+  const contact = root.querySelector<HTMLElement>('.studio-contact')
+  const closing = root.querySelector('.closing-landscape')
+  if (hero && heroLandscape && journey) {
+    const crossfade = gsap.timeline({
       defaults: { ease: 'none', duration: 1 },
-      scrollTrigger: {
-        trigger: hero, start: () => `top ${header?.offsetHeight ?? 0}`,
-        end: () => `bottom ${header?.offsetHeight ?? 0}`, scrub: true,
-      },
+      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
     })
-    opening
-      .to('.hero-sun', { yPercent: 86, duration: .66 }, 0)
-      .to('.hero-terrain', { yPercent: 5, duration: .44, ease: 'sine.out' }, 0)
-      .to('.hero-terrain', { yPercent: -5, duration: .48, ease: 'sine.inOut' }, .44)
-      .to('.refracted-light', { xPercent: 135, duration: .73 }, 0)
-      .to('.hero-landscape .flock', { xPercent: 42, yPercent: -12, duration: .65 }, 0)
-      .to('.hero-landscape .mist', { xPercent: 12 }, 0)
-      .to('.water-ripples', { x: 12, y: -1.5, duration: .125, repeat: 7, yoyo: true, ease: 'sine.inOut' }, 0)
-      .to('.water-light', { xPercent: -8, scaleY: 1.28, opacity: .95 }, 0)
-      .to('.water-fade', { yPercent: -86, duration: .48, ease: 'sine.inOut' }, .42)
+    crossfade.fromTo(journey, { opacity: 0 }, { opacity: 1 }, 0)
+      .to(heroLandscape, { opacity: 0, duration: .65 }, .35)
   }
 
-  const closing = root.querySelector('.closing-landscape')
-  if (closing) {
-    const sunset = gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: { trigger: closing, start: 'top bottom', end: 'bottom bottom', scrub: true },
+  if (closing && contact) {
+    gsap.to(closing.querySelector('.flock'), {
+      xPercent: 48, yPercent: -18, ease: 'none',
+      scrollTrigger: { trigger: contact, start: 'top bottom', end: 'max', scrub: true },
     })
-    sunset
-      .to('.closing-sun', { yPercent: 32 }, 0)
-      .fromTo('.closing-terrain', { yPercent: 9 }, { yPercent: 0 }, 0)
-      .to('.closing-landscape .flock', { xPercent: 28, yPercent: -10 }, 0)
-      .to('.closing-landscape .mist', { xPercent: -8 }, 0)
   }
 }
 
@@ -59,19 +45,48 @@ export function mountPageScrollMotion(root: HTMLElement) {
         })
       }
       mountLandscapes(root)
+      const desktop = window.matchMedia('(min-width: 701px)').matches
+      const finePointer = window.matchMedia('(pointer: fine)').matches
+      const releaseCinematic = mountCinematicMotion(root, desktop, finePointer)
+      return releaseCinematic
     }, root)
   }
   let observer: ResizeObserver | undefined
+  let journeyObserver: IntersectionObserver | undefined
+  let releaseAlpine: (() => void) | undefined
+  let releaseJourney: (() => void) | undefined
   const dispose = () => {
     cancelled = true
     cancelAnimationFrame(refreshFrame)
     observer?.disconnect()
+    journeyObserver?.disconnect()
+    releaseAlpine?.()
+    releaseJourney?.()
     root.removeEventListener('toggle', refresh, true)
     window.removeEventListener('resize', refresh)
     media.revert()
   }
   try {
     installMotion()
+    if (window.WebGL2RenderingContext) {
+      void import('./alpineMotion').then(({ mountAlpineMotion }) => {
+        if (!cancelled) releaseAlpine = mountAlpineMotion(root)
+      }).catch(error => console.warn('Keeping the static mountain artwork.', error))
+      const work = root.querySelector('#work')
+      const loadJourney = () => {
+        void import('./journeyMotion').then(({ mountJourneyMotion }) => {
+          if (!cancelled) releaseJourney = mountJourneyMotion(root)
+        }).catch(error => console.warn('Keeping the static alpine backdrop.', error))
+      }
+      if (work && 'IntersectionObserver' in window) {
+        journeyObserver = new IntersectionObserver(entries => {
+          if (!entries.some(entry => entry.isIntersecting)) return
+          journeyObserver?.disconnect()
+          loadJourney()
+        }, { rootMargin: '1200px 0px' })
+        journeyObserver.observe(work)
+      } else loadJourney()
+    }
     // Refresh on reflow, not on every lazy image load during a smooth scroll.
     observer = new ResizeObserver(refresh)
     observer.observe(root)

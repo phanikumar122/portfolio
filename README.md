@@ -19,9 +19,9 @@ Case studies keep the project title visible while visitors read the engineering 
 
 Case studies use the same original illustrations as the project list, with no product screenshots or gallery controls. Menus, case studies and the résumé preview use viewport portals with keyboard handling and focus restoration.
 
-GSAP ScrollTrigger moves the suns in the project illustrations as visitors scroll. A thin line under the navigation tracks page progress. The header pause control and reduced motion preference also cover these effects and the cover interactions.
+GSAP ScrollTrigger moves the suns in the project illustrations as visitors scroll. From Selected Work onward, a lightweight Three.js alpine journey scene follows the scroll position with layered ridges, water bands and a sunset transition. A thin line under the navigation tracks page progress, and reduced motion disables the scene and scroll-linked transforms.
 
-A staggered introduction, perspective title reveals, tilting project covers, orbit lines around the interactive lake, sequenced toolkit entrances and medal reveals add motion throughout the page. Desktop project artwork responds to the pointer with a small perspective rotation. Phones use smaller scroll movements and omit pointer effects. All effects use the existing GSAP dependency, SVG and CSS; no WebGL runtime is required.
+A staggered introduction, perspective title reveals, tilting project covers, orbit lines around the interactive lake, sequenced toolkit entrances and medal reveals add motion throughout the page. Desktop project artwork responds to the pointer with a small perspective rotation. Phones use smaller scroll movements and omit pointer effects. GSAP handles scroll-linked UI motion while Three.js renders the alpine backdrop; both load progressively and clean up when motion is disabled.
 
 Birds glide over both landscapes and mist drifts across the ridges. Faint elevation lines in the margins move with scrolling. In About, drag horizontally or use the arrow keys to move the sun and its reflection. Home and End move the sun to either end of the sky. Vertical touch scrolling remains available.
 
