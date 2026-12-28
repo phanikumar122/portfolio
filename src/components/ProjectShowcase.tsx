@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import type { Project } from '../data/portfolio'
 import { portfolio } from '../data/portfolio'
 import { ProjectPrint } from './ProjectPrint'
+import { ProjectNavigator } from './ProjectNavigator'
 
 const loadProjectDialog = () => import('./ProjectDialog').then(module => ({ default: module.ProjectDialog }))
 const ProjectDialog = lazy(loadProjectDialog)
@@ -101,6 +102,7 @@ export function ProjectShowcase() {
           <p className="sr-only" role="status">{projects.length} {projects.length === 1 ? 'project' : 'projects'}</p>
         </div>
       </div>
+      <ProjectNavigator key={filter} projects={[...featured, ...more]} />
       <div className="featured-projects">
         {featured.map(project => (
           <article key={project.id} id={'project-' + project.id} tabIndex={-1} className="featured-project" aria-labelledby={'project-title-' + project.id}>

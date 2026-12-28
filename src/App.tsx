@@ -1,5 +1,4 @@
-import { useRef, useState } from 'react'
-import { Pause, Play } from 'lucide-react'
+import { useRef } from 'react'
 import { ScrollBackdrop } from './components/ScrollBackdrop'
 import { SiteNav } from './components/SiteNav'
 import { Hero } from './components/Hero'
@@ -13,22 +12,12 @@ import { useScrollMotion } from './hooks/useScrollMotion'
 
 export default function App() {
   const root = useRef<HTMLDivElement>(null)
-  const reduced = useReducedMotion()
-  const [paused, setPaused] = useState(false)
-  const moving = !reduced && !paused
+  const moving = !useReducedMotion()
   useScrollMotion(root, moving)
-  const motionLabel = paused ? 'Resume landscape motion' : 'Pause landscape motion'
   return (
     <div ref={root} className="site-shell theme-print" data-motion={moving ? 'on' : 'off'}>
       <ScrollBackdrop />
-      <SiteNav>
-        {!reduced && (
-          <button className="icon-button motion-toggle" type="button" aria-label={motionLabel} title={motionLabel}
-            onClick={() => setPaused(value => !value)}>
-            {paused ? <Play size={17} aria-hidden="true" /> : <Pause size={17} aria-hidden="true" />}
-          </button>
-        )}
-      </SiteNav>
+      <SiteNav />
       <main id="main-content" tabIndex={-1}>
         <Hero />
         <ProjectShowcase />

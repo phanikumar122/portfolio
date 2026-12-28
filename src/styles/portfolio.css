@@ -100,7 +100,6 @@ article:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
   overflow: clip;
   min-height: clamp(510px, 46vw, 740px);
   padding-block: 50px 76px;
-  border-bottom: 1px solid var(--line);
 }
 .hero-role, .section-eyebrow { display: flex; gap: 14px; align-items: center; }
 .hero-role { font-size: 15px; }

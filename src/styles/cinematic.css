@@ -4,11 +4,85 @@
 .project-depth { position: relative; display: block; width: 100%; transform-style: preserve-3d; }
 .project-depth > svg { position: relative; width: 100%; display: block; }
 .project-preview-open { transform: translateZ(24px); }
-.project-print::after { pointer-events: none; }
+.studio-work { --rail-height: 60px; }
+.studio-work article { scroll-margin-top: var(--rail-height); }
+.project-navigator {
+  --progress: 0;
+  position: sticky;
+  top: var(--nav-h);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  height: var(--rail-height);
+  gap: 20px;
+  background: var(--bg);
+  box-shadow: 0 1px var(--line);
+}
+.project-position { font: 14px var(--mono); color: var(--accent); white-space: nowrap; }
+.project-current { flex: 0 1 30%; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.project-track { position: relative; flex: 1; height: 44px; overflow: hidden; }
+.project-track::before {
+  content: '';
+  position: absolute;
+  inset: 0 -15% 0 -15%;
+  background: url('../assets/range-glass.webp') right 55% / 82% 240% no-repeat;
+  mask-image: linear-gradient(90deg, transparent 12%, black 35% 84%, transparent 94%);
+  opacity: .48;
+}
+.project-stops { position: absolute; inset: 0 11px; display: flex; align-items: center; justify-content: space-between; }
+.project-stops::before {
+  position: absolute;
+  content: '';
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(to right, var(--accent) calc(var(--progress) * 100%), #467b80 0);
+}
+.project-stops span { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 1.5px var(--charcoal); }
+.project-stops::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--progress) * 100%);
+  transform: translateX(-50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: linear-gradient(#ff9765, var(--vermilion));
+  box-shadow: 0 0 0 1px var(--accent), 0 0 0 3px white;
+}
+.project-track input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: grab; touch-action: pan-y; }
+.project-track input:active { cursor: grabbing; }
+.project-track input:disabled { cursor: default; }
+.project-track:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.project-steps { display: flex; }
+.project-steps button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
+.project-steps button:disabled { opacity: .35; }
+.project-steps button:enabled:hover { background: var(--surface-hover); color: var(--accent); }
+@media (max-width: 700px) {
+  .studio-work { --rail-height: 52px; }
+  .project-navigator { gap: 10px; }
+  .project-current { display: none; }
+  .project-position { font-size: 13px; }
+  .project-track::before { background-image: url('../assets/range-mobile-glass.webp'); background-size: 100% 185%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-track::before { transform: translateX(calc(9% - var(--progress) * 18%)); }
+  .project-print { --pass: .5; }
+  .project-depth { transform: translateY(calc(5% - var(--pass) * 10%)); }
+  .project-depth .print-sun { transform: translate(calc(var(--pass) * 17% - 8.5%), calc(var(--pass) * 22% - 11%)); }
+  .project-print::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 28%, #ffffff40 44%, transparent 45% 49%, #ffffff73 50%, transparent 68%);
+    transform: translateX(calc(var(--pass) * 200% - 100%));
+  }
+  .project-preview-open { z-index: 1; }
+}
 .studio-contact { position: relative; isolation: isolate; overflow: clip; min-height: 680px; display: grid; align-items: center; }
 .studio-contact-grid { position: relative; z-index: 1; perspective: 1000px; align-items: center; gap: clamp(48px, 8vw, 132px); }
 .closing-landscape { position: absolute; z-index: -1; inset: 0 0 0 44%; pointer-events: none; overflow: hidden; opacity: .76; mask-image: linear-gradient(90deg, transparent, black 25%); }
-.closing-sun { position: absolute; width: 43%; aspect-ratio: 1; background: var(--vermilion); background-image: radial-gradient(circle at 38% 32%, #f77949 0%, var(--vermilion) 65%, #df4828 100%); box-shadow: 0 0 44px rgb(245 68 30 / 12%); border-radius: 50%; left: 35%; top: 6%; }
+.closing-sun { position: absolute; width: min(38%, 306px); aspect-ratio: 1; background: linear-gradient(#ff9865, var(--vermilion)); border-radius: 50%; left: 39%; top: 3%; }
 .closing-terrain { position: absolute; width: 100%; height: 100%; inset: 0; }
 .closing-landscape .mist { left: 1%; bottom: 7%; width: 100%; opacity: .12; }
 .closing-landscape .flock { top: 17%; left: 13%; width: 22%; fill: var(--ivory); }

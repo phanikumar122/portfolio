@@ -217,9 +217,25 @@ describe('portfolio experience', () => {
     expect(print).toHaveFocus()
   })
 
-  it('keeps the motion control in the header and outside the hero', () => {
+  it('does not add a playback control for scroll-driven landscapes', () => {
     render(<App />)
-    expect(screen.getByRole('button', { name: 'Pause landscape motion' }).closest('header')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /landscape motion/i })).not.toBeInTheDocument()
+  })
+
+  it('navigates the filtered project list in display order', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Data & AI' }))
+    const slider = screen.getByRole('slider', { name: 'Browse projects' })
+    expect(slider).toHaveAttribute('aria-valuetext', '1 of 2: Public Transport Demand Prediction')
+    await user.click(screen.getByRole('button', { name: 'Next project' }))
+    expect(slider).toHaveAttribute('aria-valuetext', '2 of 2: Syllabus AI')
+    expect(screen.getByRole('button', { name: 'Next project' })).toBeDisabled()
+    fireEvent.change(slider, { target: { value: '0' } })
+    expect(screen.getByRole('button', { name: 'Previous project' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Hardware' }))
+    expect(screen.getByRole('slider', { name: 'Browse projects' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Next project' })).not.toBeInTheDocument()
   })
 
   it('filters the project index and reports the visible total', async () => {

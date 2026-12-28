@@ -1,5 +1,5 @@
 import { ArrowUpRight, FileText, Github, Linkedin, Mail, Menu, X } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { portfolio } from '../data/portfolio'
 import { useActiveSection } from '../hooks/useActiveSection'
@@ -10,7 +10,7 @@ const navigation = portfolio.navigation
 const desktopNavigation = [{ label: 'Home', href: '#top' }, ...navigation]
 const sectionIds = ['top', 'work', 'about', 'background', 'contact']
 
-export function SiteNav({ children }: { children?: ReactNode }) {
+export function SiteNav() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [resumeOpen, setResumeOpen] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
@@ -99,7 +99,6 @@ export function SiteNav({ children }: { children?: ReactNode }) {
         </nav>
 
         <div className="studio-nav-actions">
-          {!menuOpen && children}
           {portfolio.person.resumeUrl && (
             <button
               type="button"
