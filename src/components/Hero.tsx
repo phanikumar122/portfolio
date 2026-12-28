@@ -9,8 +9,18 @@ export function Hero() {
       <LandingMountain />
       <div className="hero-intro section-shell">
         <p className="hero-role">{role}</p>
-        <h1 id="hero-title">{shortName.split(' ').map((word, index) => <span className="hero-word-clip" key={word}><span className="hero-word" data-text={word}>{word}</span>{index === 0 ? ' ' : null}</span>)}</h1>
-        <p className="hero-statement">I build full-stack applications, from campus messaging tools to AI-powered study planners.</p>
+        <h1 id="hero-title" aria-label={shortName}>
+          {shortName.split(' ').map((word, line) => (
+            <span className="hero-word-clip" key={word} aria-hidden="true">
+              <span className="hero-word">
+                {Array.from(word, (letter, i) => (
+                  <span key={i} style={{ animationDelay: `${line * 155 + i * 38}ms` }}>{letter}</span>
+                ))}
+              </span>
+            </span>
+          ))}
+        </h1>
+        <p className="hero-statement">I build campus messaging apps and AI study planners for students.</p>
         <div className="hero-links">
           <a className="studio-button studio-button--primary hero-work-link" href="#work">
             View selected work <ArrowDown size={18} aria-hidden="true" />

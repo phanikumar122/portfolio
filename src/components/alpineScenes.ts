@@ -2,6 +2,7 @@ import {
   BufferGeometry, Color, Float32BufferAttribute, Mesh, MeshBasicMaterial, PlaneGeometry,
   ShaderMaterial, Texture, Vector2, type PerspectiveCamera, type Scene,
 } from 'three'
+import { lakeSurface, sunlightX } from './lakeSurface'
 
 interface AlpineScene {
   draw(camera: PerspectiveCamera, progress: number, pointer: Vector2, age: number, time: number): boolean
@@ -13,71 +14,70 @@ export function createLake(scene: Scene, area: HTMLElement, invalidate: () => vo
   const image = area.querySelector('picture img') as HTMLImageElement
   const sun = area.querySelector<HTMLElement>('.hero-sun')!
   const flock = area.querySelector<HTMLElement>('.flock')!
+  const shore = area.querySelector<HTMLElement>('.hero-shore')!
+  const sail = area.querySelector<HTMLElement>('.hero-sail')!
+  const boat = sail.querySelector('img')!
+  const sailTexture = new Texture(boat)
   const texture = new Texture(image)
+  const lastPointer = new Vector2()
+  const viewport = area.querySelector<HTMLElement>('.hero-landscape')!
+  let lastProgress = -1
   let source = ''
   function updateImage() {
     source = image.currentSrc
+    lastProgress = -1
     texture.needsUpdate = true
     invalidate()
   }
   image.addEventListener('load', updateImage)
   if (image.complete && image.naturalWidth) updateImage()
+  function updateBoat() {
+    sailTexture.needsUpdate = true
+    invalidate()
+  }
+  boat.addEventListener('load', updateBoat)
+  if (boat.complete && boat.naturalWidth) updateBoat()
 
   const drop = new Vector2(.72, .1)
   const uniforms = {
     artwork: { value: texture }, shore: { value: .22 }, travel: { value: 0 },
+    sailPrint: { value: sailTexture }, hull: { value: new Vector2() }, sailSize: { value: new Vector2() },
+    current: { value: 0 },
     aspect: { value: 1 }, age: { value: 1.6 }, drop: { value: drop }, light: { value: .77 }, time: { value: 0 },
   }
-  const geometry = new PlaneGeometry(1, 1, 64, 80)
+  const geometry = new PlaneGeometry(2, 2)
   const material = new ShaderMaterial({
     uniforms, transparent: true,
     vertexShader: `
-      uniform float aspect, shore;
       varying vec2 vUv;
       void main() {
         vUv = uv;
-        // Bend the image plane toward the viewer at the foothills and lake.
-        // Compensate for perspective so the initial projection matches the poster.
-        float hills = 1.0 - smoothstep(shore, .54, uv.y);
-        float lake = 1.0 - smoothstep(0.0, shore, uv.y);
-        float z = .32 * hills + .34 * lake;
-        vec2 xy = position.xy * vec2(aspect, 1.0) * (2.0 - z);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(xy, z, 1.0);
+        gl_Position = vec4(position.xy, 0.0, 1.0);
       }
     `,
     fragmentShader: `
+      ${lakeSurface}
       uniform sampler2D artwork;
-      uniform float aspect, shore, travel, age, light, time;
-      uniform vec2 drop;
+      uniform float shore, light;
       varying vec2 vUv;
       void main() {
         vec2 p = vUv;
         float reflection = 0.0;
         float glint = 0.0;
+        vec4 mirror = vec4(0.0);
         if (p.y < shore) {
-          float depth = 1.0 - p.y / shore;
-          float t = travel * 16.0 + time * 1.25;
-          float wave = sin(p.y * 255.0 + sin(p.x * 32.0 + t * .32) + t);
-          wave += .58 * sin(p.y * 428.0 + p.x * 18.0 - t * .73);
-          wave += .12 * sin(p.x * 52.0 + time * .42 + p.y * 12.0);
-          float radius = length((p - drop) * vec2(aspect, 2.5));
-          float front = radius - age * .41;
-          float ring = sin(front * 135.0) * (1.0 - smoothstep(.0, .14, abs(front)))
-                     * (1.0 - smoothstep(.4, 1.6, age));
-          float surface = smoothstep(.0, .18, depth);
-          p.x += surface * (.003 * wave + .010 * ring);
-          p.y += surface * (.003 * wave + .010 * ring);
-          glint = surface * (.23 * smoothstep(1.12, 1.58, wave) + .42 * max(ring, 0.0));
-          glint += surface * .04 * (sin(p.x * 38.0 + time * .55) * .5 + .5);
-          float trail = (p.x - light) * aspect + wave * .042;
-          reflection = surface * (1.0 - smoothstep(.0, .095 + depth * .12, abs(trail)))
-                     * (.12 + .5 * smoothstep(.35, 1.5, wave)) * (1.0 - depth * .7);
+          lake(p, 1.0 - p.y / shore, light, reflection, glint, mirror);
         }
         // The source and the output are both display-referred sRGB.
         vec4 color = texture2D(artwork, p);
         // Give the translucent print a solid ridge where it crosses the sun.
         color.a = smoothstep(.0, .78, color.a);
-        color.rgb = mix(color.rgb, vec3(1.0, .57, .31), reflection);
+        if (vUv.y < shore) {
+          float depth = 1.0 - vUv.y / shore;
+          color.rgb = mix(color.rgb, vec3(.035, .39, .46), depth * .47);
+        }
+        color.rgb = mix(color.rgb, vec3(1.0, .68, .36), reflection);
+        color.rgb = mix(color.rgb, mirror.rgb, mirror.a);
         color.rgb = mix(color.rgb, vec3(.97, 1.0, 1.0), glint);
         gl_FragColor = color;
       }
@@ -89,27 +89,51 @@ export function createLake(scene: Scene, area: HTMLElement, invalidate: () => vo
   return {
     drop,
     draw(camera, progress, pointer, age, time) {
-      if (!source || source !== image.currentSrc) return false
+      if (!source || source !== image.currentSrc || !boat.complete || !boat.naturalWidth) return false
       const mobile = image.naturalWidth < 1100
       uniforms.shore.value = mobile ? 206 / 882 : 254 / 1154
       uniforms.aspect.value = camera.aspect
       uniforms.travel.value = progress + pointer.x * .055
       uniforms.age.value = age
       uniforms.time.value = time / 1000
-      // Keep the camera at the poster projection, even during the handoff.
-      camera.position.set(0, 0, 2)
-      const light = (mobile ? .615 : .77) - progress * .068 - pointer.x * .009
-      uniforms.light.value = (area.clientWidth / image.clientWidth) * (light - 1) + 1
-      sun.style.left = `${light * 100}%`
-      sun.style.transform = `translateY(${progress * 46 - pointer.y * 3}%)`
-      flock.style.transform = `translate(${progress * 96 + pointer.x * 9}%, ${progress * -25 + pointer.y * 4}%)`
+      const light = sunlightX(mobile, progress, pointer.x)
+      const width = image.clientWidth
+      const height = image.clientHeight
+      const boatWidth = sail.offsetWidth
+      const boatHeight = sail.offsetHeight
+      const phase = time * .00014 - .64
+      const drift = boatWidth * (Math.sin(phase) * 1.14 + progress * .52 - pointer.x * .09)
+      const bob = Math.sin(time * .0018) * boatHeight * .014
+      // Terrain is right-aligned and wider than the hero on large screens.
+      const offset = width - area.clientWidth
+      uniforms.light.value = (area.clientWidth * light + offset) / width
+      uniforms.sailSize.value.set(boatWidth / width, boatHeight / height)
+      const waterline = uniforms.shore.value
+      const belowShore = sail.offsetTop + bob - viewport.clientHeight * (1 - waterline)
+      uniforms.hull.value.set((sail.offsetLeft + drift + offset) / width, waterline - belowShore / height)
+      uniforms.current.value = Math.cos(phase)
+      sail.style.transform = `translate(${drift}px, ${bob}px)`
+      boat.style.transform = `rotate(${Math.sin(time * .0018 + .8) * 1.65}deg)`
+      if (progress !== lastProgress || !pointer.equals(lastPointer)) {
+        sun.style.left = `${light * 100}%`
+        sun.style.transform = `translateY(${progress * 46 - pointer.y * 3}%)`
+        flock.style.transform = `translate(${progress * 96 + pointer.x * 9}%, ${progress * -25 + pointer.y * 4}%)`
+        shore.style.transform = `translateX(${-progress * 11 - pointer.x * 2.4}%)`
+        lastPointer.copy(pointer)
+        lastProgress = progress
+      }
       return true
     },
     dispose() {
       image.removeEventListener('load', updateImage)
+      boat.removeEventListener('load', updateBoat)
       sun.style.removeProperty('transform')
       sun.style.removeProperty('left')
       flock.style.removeProperty('transform')
+      shore.style.removeProperty('transform')
+      sail.style.removeProperty('transform')
+      boat.style.removeProperty('transform')
+      sailTexture.dispose()
       texture.dispose()
       geometry.dispose()
       material.dispose()

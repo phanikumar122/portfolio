@@ -1,3 +1,7 @@
+import shore from '../assets/alpine-shore.webp'
+import mist from '../assets/mist.webp'
+import { Flock } from './Flock'
+
 /** Nested elevation lines, faded at the page edges to keep copy readable. */
 const rings = Array.from({ length: 26 }, (_, i) => (
   <path key={i} transform={`rotate(${i * 1.3}) scale(${.2 + i * .03})`}
@@ -11,7 +15,10 @@ export function ScrollBackdrop() {
   return (
     <>
       <div className="journey-backdrop" aria-hidden="true">
+        <img hidden className="journey-shore" src={shore} alt="" />
+        <img hidden className="journey-mist" src={mist} alt="" />
         <canvas className="journey-canvas" />
+        <Flock />
       </div>
       <div className="site-background" aria-hidden="true">
         {['west', 'east'].map(side => (

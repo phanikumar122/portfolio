@@ -7,16 +7,21 @@ gsap.registerPlugin(ScrollTrigger)
 function mountLandscapes(root: HTMLElement) {
   const hero = root.querySelector<HTMLElement>('.studio-hero')
   const heroLandscape = root.querySelector<HTMLElement>('.hero-landscape')
+  const pan = root.querySelector<HTMLElement>('.hero-pan')
   const journey = root.querySelector<HTMLElement>('.journey-backdrop')
   const contact = root.querySelector<HTMLElement>('.studio-contact')
   const closing = root.querySelector('.closing-landscape')
-  if (hero && heroLandscape && journey) {
+  if (hero && heroLandscape && pan && journey) {
     const crossfade = gsap.timeline({
       defaults: { ease: 'none', duration: 1 },
-      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
+      scrollTrigger: {
+        trigger: hero, start: 0, end: () => hero.offsetHeight, scrub: true, invalidateOnRefresh: true,
+      },
     })
-    crossfade.fromTo(journey, { opacity: 0 }, { opacity: 1 }, 0)
-      .to(heroLandscape, { opacity: 0, duration: .65 }, .35)
+    // Hold the print in viewport coordinates while the text scrolls past it.
+    crossfade.fromTo(pan, { y: 0 }, { y: () => hero.offsetHeight }, 0)
+      .fromTo(journey, { opacity: 0 }, { opacity: 1, duration: .36, ease: 'sine.inOut' }, .02)
+      .fromTo(heroLandscape, { opacity: 1 }, { opacity: 0, duration: .44, ease: 'sine.inOut' }, .1)
   }
 
   if (closing && contact) {

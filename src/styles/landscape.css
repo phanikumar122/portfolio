@@ -35,6 +35,13 @@
   height: 100%;
 }
 .journey-canvas[data-ready] { visibility: visible; }
+.journey-backdrop .flock {
+  top: 25%;
+  left: 0;
+  width: clamp(74px, 9vw, 156px);
+  fill: #294d54;
+  opacity: 0;
+}
 .hero-landscape {
   position: absolute;
   inset: 0;
@@ -42,19 +49,20 @@
   isolation: isolate;
   pointer-events: none;
   overflow: hidden;
-  background: linear-gradient(180deg, #e1f1f1, #fff4e5 61%, #d1eaea);
-  mask-image: linear-gradient(102deg, transparent 21%, black 60%);
+  background: #e4f1f1;
+  --sky-mask: linear-gradient(102deg, transparent 16%, black 55%);
+  /* Let the fixed lake show through as the section edge passes the ridge. */
+  mask-image: var(--sky-mask), linear-gradient(black 92%, transparent);
+  mask-composite: intersect;
 }
-.hero-landscape::before {
+.hero-pan { position: absolute; inset: 0; }
+.hero-pan::before {
   content: '';
   position: absolute;
   z-index: 2;
-  inset: 16% 8% 22% 18%;
+  inset: -8% -8% 42% 27%;
   background: url('../assets/mist.webp') center / contain no-repeat;
-  opacity: .13;
-  filter: blur(1px) saturate(.78);
-  mix-blend-mode: screen;
-  animation: hero-mist-drift 14s ease-in-out infinite alternate;
+  opacity: .46;
 }
 .hero-terrain, .hero-terrain img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-terrain { z-index: 1; }
@@ -63,41 +71,73 @@
 }
 .hero-sun {
   position: absolute;
-  width: min(23%, 50vh, 390px);
+  width: min(24%, 44svh, 390px);
   left: 77%;
   translate: -50% 0;
-  top: 7%;
+  top: 8%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: linear-gradient(#ffb270, #ff7043 44%, var(--vermilion));
-  box-shadow: 0 0 80px rgb(255 168 92 / 34%);
+  background: linear-gradient(#ffab68, #ff7245 42%, var(--vermilion));
+  box-shadow: 0 0 82px rgb(255 174 99 / 38%);
 }
+.hero-shore {
+  position: absolute;
+  z-index: 3;
+  right: -5.5%;
+  width: min(32%, 680px);
+  aspect-ratio: 960 / 667;
+  top: 79%;
+  translate: 0 -79%;
+  background: url('../assets/alpine-shore.webp') right bottom / contain no-repeat;
+}
+.hero-sail {
+  position: absolute;
+  z-index: 3;
+  left: 61%;
+  top: 85%;
+  width: clamp(42px, 4.8%, 84px);
+  aspect-ratio: 18 / 23;
+  translate: -50% -95%;
+}
+.hero-sail img { width: 100%; height: auto; transform-origin: 50% 95%; }
+/* The still print has its own reflection when the lake shader isn't running. */
+.hero-sail::after {
+  content: '';
+  position: absolute;
+  inset: 91% 0 -91%;
+  background: url('../assets/lake-sail.webp') center / contain no-repeat;
+  scale: 1 -.72;
+  transform-origin: 50% 0;
+  translate: 0 72%;
+  opacity: .42;
+  mask-image: linear-gradient(transparent 8%, black 96%);
+}
+.hero-terrain:has(.alpine-view[data-ready]) ~ .hero-sail::after { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-sun { animation: sunrise 1.9s var(--ease) backwards; }
-  .hero-landscape .flock { animation: flight 18s ease-in-out infinite alternate; }
-  .hero-landscape .flock path { animation: wings 2.1s ease-in-out infinite alternate; }
-  .hero-landscape .flock g:nth-child(2n) path { animation-delay: -.8s; }
-  .hero-landscape .flock g:nth-child(3n) path { animation-delay: -1.6s; }
+  .hero-sun { animation: sunrise 2.35s var(--ease) backwards; }
+  .hero-pan::before { animation: hero-mist-drift 23s ease-in-out infinite alternate; }
+  .hero-landscape .mist { animation: hero-mist-drift 13s ease-in-out infinite alternate-reverse; }
+  .hero-landscape .flock { animation: flight 32s -5s linear infinite; }
+  .journey-canvas[data-ready] + .flock { animation: valley-flight 42s -9s linear infinite; }
+  :is(.hero-landscape, .journey-backdrop) .flock path { animation: wings 3.4s ease-in-out infinite; }
+  :is(.hero-landscape, .journey-backdrop) .flock g:nth-child(2n) path { animation-delay: -.8s; animation-duration: 2.9s; }
+  :is(.hero-landscape, .journey-backdrop) .flock g:nth-child(3n) path { animation-delay: -1.6s; animation-duration: 3.8s; }
 }
-.alpine-view, .water-fade {
+.alpine-view {
   position: absolute;
   inset: 0;
 }
 .alpine-view { width: 100%; height: 100%; pointer-events: none; visibility: hidden; }
 .alpine-view[data-ready] { visibility: visible; }
 .hero-terrain:has(.alpine-view[data-ready]) picture { visibility: hidden; }
-.water-fade {
-  z-index: 3;
-  top: 90%;
-  background: linear-gradient(transparent, var(--bg));
-}
 @media (min-width: 701px) and (max-width: 980px) {
-  .hero-landscape { mask-image: linear-gradient(100deg, transparent 36%, black 65%); }
+  .hero-landscape { --sky-mask: linear-gradient(100deg, transparent 36%, black 65%); }
   .hero-sun { width: 28%; top: 11%; }
+  .hero-sail { left: 68%; }
 }
 .flock, .mist { position: absolute; }
 .flock { fill: var(--charcoal); }
-.hero-landscape .flock { z-index: 2; width: min(10vw, 170px); left: 51%; top: 12%; }
+.hero-landscape .flock { z-index: 2; width: min(11vw, 170px); left: 50%; top: 14%; }
 .mist {
   width: min(54vw, 918px);
   aspect-ratio: 800 / 156;
@@ -110,9 +150,25 @@
   from { transform: translate3d(-8%, 1%, 0); }
   to { transform: translate3d(8%, -2%, 0); }
 }
-@keyframes sunrise { from { translate: -50% 48%; opacity: .38; } }
-@keyframes flight { from { translate: -18% 14%; } to { translate: 68% -30%; } }
-@keyframes wings { 0%, 60% { transform: scaleY(1); } 100% { transform: scaleY(-.55); } }
+@keyframes sunrise { from { translate: -50% 62%; opacity: .32; } }
+@keyframes flight {
+  0% { translate: -94% 20%; opacity: 0; }
+  12% { opacity: 1; }
+  36% { translate: 94% -25%; }
+  65% { translate: 253% 3%; }
+  83% { opacity: 1; }
+  100% { translate: 443% -36%; opacity: 0; }
+}
+@keyframes valley-flight {
+  from { translate: -100% 0; opacity: .78; }
+  35% { translate: 29vw -6svh; }
+  63% { translate: 61vw 2svh; }
+  to { translate: 101vw -5svh; opacity: .78; }
+}
+@keyframes wings {
+  0%, 26%, 52%, 100% { d: path('M-11 -4 Q-3 -4 0 -1 Q4 -5 12 -4 Q3 -2 1 2 L0 3 L-1 2 Q-4 -2 -11 -4'); }
+  13%, 39% { d: path('M-10 5 Q-4 -2 0 -1 Q5 -2 11 5 Q4 1 1 2 L0 3 L-1 2 Q-4 1 -10 5'); }
+}
 
 .mountain-lake { width: min(100%, 420px); justify-self: center; }
 .lake-scene {
@@ -173,7 +229,7 @@
 .mountain-lake:has(:focus-visible) .key-hint { display: inline; }
 
 @media (max-width: 1160px) and (min-width: 701px) {
-  .hero-landscape .flock { left: 62%; top: 5%; }
+  .hero-landscape .flock { left: 52%; top: 9%; }
 }
 @media (max-width: 700px) {
   .journey-backdrop { background-image: url('../assets/range-mobile-glass.webp'); background-position: center; }
@@ -182,18 +238,20 @@
     position: relative;
     order: 1;
     width: 100%;
-    height: min(81vw, 432px);
-    mask-image: linear-gradient(transparent, black 21%);
+    height: min(81vw, 432px, max(220px, 100svh - 424px));
+    --sky-mask: linear-gradient(transparent, black 21%);
   }
-  .hero-sun { width: 39%; top: 9%; left: 61.5%; }
+  .hero-sun { width: min(39%, max(108px, 50svh - 212px)); top: 9%; left: 61.5%; }
+  .hero-shore { width: 42%; right: -8%; top: 78%; }
+  .hero-sail { width: min(9%, 48px); left: 35%; top: 84%; }
   .hero-landscape .flock { width: 18%; left: 12%; top: 19%; }
   .hero-landscape .mist { width: 100%; left: 9%; bottom: 36%; }
-  .hero-landscape::before { inset: 12% -10% 28% 4%; opacity: .1; }
+  .hero-pan::before { inset: 12% -10% 28% 4%; opacity: .1; }
   .contour { display: none; }
   .contour-west { left: -50%; }
   .contour-east { right: -50%; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-landscape::before { animation: none; }
+@media (max-width: 700px) and (max-height: 820px) {
+  /* Crop sky on shorter displays, preserving both the peak and waterline. */
+  .hero-terrain { top: auto; height: clamp(100%, 77vw, 116%); bottom: 23.36%; translate: 0 23.36%; }
 }

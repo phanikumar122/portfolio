@@ -1,15 +1,25 @@
 .site-shell { overflow-x: clip; }
 .hero-word-clip { display: block; overflow: clip; }
-.hero-word { display: inline-block; }
+.hero-word, .hero-word > span { display: inline-block; }
 @media (max-width: 700px) {
   .hero-word-clip { display: inline-block; vertical-align: top; }
   .hero-word-clip + .hero-word-clip { margin-left: .18em; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-word { animation: summit-title .84s var(--ease) backwards; }
-  .hero-word-clip + .hero-word-clip .hero-word { animation-delay: .10s; }
-  .hero-statement, .hero-links { animation: summit-intro .75s .24s var(--ease) backwards; }
-  .hero-links { animation-delay: .34s; }
+  .hero-role::before { animation: role-line .6s var(--ease) backwards; transform-origin: left; }
+  .hero-word > span { animation: summit-title .76s var(--ease) backwards; }
+  .hero-word::after { animation: summit-intro .42s .52s var(--ease) backwards; }
+  .hero-statement, .hero-links { animation: summit-intro .65s .32s var(--ease) backwards; }
+  .hero-links { animation-delay: .43s; }
+  .hero-links:focus-within { animation: none; }
+  .hero-socials svg { transition: transform .3s var(--ease); }
+  .hero-socials a:is(:hover, :focus-visible) svg { transform: translateY(-2px); }
+  .hero-work-link:is(:hover, :focus-visible) svg { animation: work-arrow .46s var(--ease); }
+}
+@keyframes role-line { from { transform: scaleX(0); } }
+@keyframes work-arrow {
+  42% { opacity: 0; transform: translateY(12px); }
+  43% { opacity: 0; transform: translateY(-10px); }
 }
 @keyframes summit-title { from { transform: translateY(103%); } }
 @keyframes summit-intro { from { opacity: 0; transform: translateY(14px); } }
@@ -108,7 +118,7 @@
 .closing-landscape .mist { left: 1%; bottom: 7%; width: 100%; opacity: .12; }
 .closing-landscape .flock { top: 17%; left: 13%; width: 22%; fill: var(--ivory); }
 .closing-landscape .flock path { fill: var(--ivory); }
-.site-shell:has(.journey-canvas[data-ready]) :is(.closing-terrain, .closing-sun) { display: none; }
+.site-shell:has(.journey-canvas[data-ready]) .closing-landscape { display: none; }
 .studio-contact .studio-heading { text-shadow: none; margin-block: 28px 20px; }
 .studio-contact-intro { max-width: 100%; }
 .studio-contact-intro > .section-eyebrow { color: #d4d1c5; }

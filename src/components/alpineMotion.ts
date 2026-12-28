@@ -1,5 +1,6 @@
 import { MathUtils, PerspectiveCamera, Scene, Vector2, WebGLRenderer } from 'three'
 import { createLake, createRidges } from './alpineScenes'
+import { lakePixelRatio } from './lakeSurface'
 
 const clamp = (value: number) => MathUtils.clamp(value, 0, 1)
 
@@ -42,7 +43,7 @@ function mountView(canvas: HTMLCanvasElement, hero: boolean) {
       const height = canvas.clientHeight
       if (!width || !height) return
       if (hero) travelHeight = area.offsetHeight
-      const ratio = Math.min(devicePixelRatio, hero ? 1.6 : 2, Math.sqrt(1450000 / (width * height)))
+      const ratio = hero ? lakePixelRatio(width, height) : Math.min(devicePixelRatio, 2, Math.sqrt(1450000 / (width * height)))
       renderer.setSize(Math.round(width * ratio), Math.round(height * ratio), false)
       camera.aspect = width / height
       camera.updateProjectionMatrix()
